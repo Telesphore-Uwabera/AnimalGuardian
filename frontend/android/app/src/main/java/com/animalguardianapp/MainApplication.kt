@@ -1,4 +1,4 @@
-package com.animalguardianapp
+package com.animalguardianfrontend
 
 import android.app.Application
 import com.facebook.react.PackageList

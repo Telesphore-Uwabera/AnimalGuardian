@@ -98,6 +98,260 @@ AnimalGuardian is a multi-platform digital livestock health management system th
 - **Django REST Framework** - API development
 - **PostgreSQL** - Primary database
 - **SQLite** - Development database
+
+## 📋 Prerequisites
+
+Before running the AnimalGuardian system, ensure you have the following installed:
+
+### System Requirements
+- **Node.js** (v18 or higher) - [Download here](https://nodejs.org/)
+- **Python** (3.11 or higher) - [Download here](https://www.python.org/downloads/)
+- **Git** - [Download here](https://git-scm.com/downloads)
+
+### Mobile Development (Android)
+- **Android Studio** - [Download here](https://developer.android.com/studio)
+- **Android SDK** (API level 21 or higher)
+- **Java Development Kit (JDK)** (v11 or higher)
+- **Android Emulator** or physical Android device
+
+### Mobile Development (iOS) - Optional
+- **Xcode** (v14 or higher) - Available on Mac App Store
+- **CocoaPods** - `sudo gem install cocoapods`
+
+### Database
+- **PostgreSQL** (v13 or higher) - [Download here](https://www.postgresql.org/download/)
+- **SQLite** (included with Python)
+
+### Additional Tools
+- **Redis** (for background tasks) - [Download here](https://redis.io/download)
+- **Virtual Environment** (Python) - `pip install virtualenv`
+
+## 🚀 Quick Start Guide
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/Telesphore-Uwabera/AnimalGuadian.git
+cd AnimalGuadian
+```
+
+### 2. Backend Setup (Django API)
+```bash
+# Navigate to backend directory
+cd backend
+
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+# Windows:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run database migrations
+python manage.py migrate
+
+# Create superuser (optional)
+python manage.py createsuperuser
+
+# Start the development server
+python manage.py runserver
+```
+**Backend will be available at:** `http://localhost:8000`
+
+### 3. Mobile App Setup (React Native)
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Install dependencies
+npm install
+
+# For iOS (macOS only)
+cd ios && pod install && cd ..
+
+# Start Metro bundler
+npm start
+
+# Run on Android (in a new terminal)
+npm run android
+
+# Run on iOS (in a new terminal, macOS only)
+npm run ios
+```
+
+### 4. Web Dashboard Setup (React.js)
+```bash
+# Navigate to web-dashboard directory
+cd web-dashboard
+
+# Install dependencies
+npm install
+
+# Start the development server
+npm start
+```
+**Web Dashboard will be available at:** `http://localhost:3000`
+
+### 5. USSD Service Setup (Optional)
+```bash
+# Navigate to ussd-service directory
+cd ussd-service
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the USSD service
+python app.py
+```
+
+## 📱 Mobile App Features
+
+The mobile application includes comprehensive features for farmers:
+
+### 🏠 Home Screen
+- **Quick Actions**: Report Disease, Add Livestock, Health Records, Veterinarian Consultation
+- **Statistics Dashboard**: Total Livestock, Healthy Animals, Sick Animals, Pending Cases
+- **Recent Activity**: Latest health records and case updates
+- **Weather Information**: Current weather and health alerts
+
+### 🐄 Livestock Management
+- **Add New Livestock**: Register animals with detailed information
+- **Health Records**: Track vaccination, treatment, and medical history
+- **Livestock Details**: View individual animal profiles and status
+- **Status Tracking**: Monitor health status (Healthy, Sick, Pregnant)
+
+### 📋 Case Management
+- **Report Cases**: Submit disease reports with photos/videos
+- **Case History**: View all submitted cases and their status
+- **Consultation**: Chat with veterinarians about specific cases
+- **Case Details**: Detailed view of individual case reports
+
+### 👥 Community Features
+- **Community Chat**: Connect with other farmers
+- **Share Posts**: Share experiences and knowledge
+- **Video Sharing**: Upload and share educational videos
+- **Community Support**: Get help from the farming community
+
+### 🛒 Market Information
+- **Market Prices**: Current livestock and feed prices
+- **Buy/Sell**: Connect with buyers and sellers
+- **Market Trends**: Historical price data and trends
+
+### 🌤️ Weather Integration
+- **Current Weather**: Real-time weather conditions
+- **Weather Alerts**: Health-related weather warnings
+- **Forecast**: 7-day weather forecast
+- **Health Recommendations**: Weather-based health advice
+
+### 👤 Profile Management
+- **User Profile**: Personal information and settings
+- **Farm Information**: Farm details and location
+- **Preferences**: App settings and notifications
+- **Help & Support**: Contact information and FAQ
+
+## 🔧 Development Commands
+
+### Backend (Django)
+```bash
+# Run development server
+python manage.py runserver
+
+# Run with specific port
+python manage.py runserver 8000
+
+# Run migrations
+python manage.py migrate
+
+# Create new migration
+python manage.py makemigrations
+
+# Run tests
+python manage.py test
+
+# Collect static files
+python manage.py collectstatic
+
+# Create superuser
+python manage.py createsuperuser
+
+# Run Django shell
+python manage.py shell
+```
+
+### Mobile App (React Native)
+```bash
+# Start Metro bundler
+npm start
+
+# Run on Android
+npm run android
+
+# Run on iOS
+npm run ios
+
+# Build Android APK
+npm run build:android
+
+# Build iOS app
+npm run build:ios
+
+# Run tests
+npm test
+
+# Lint code
+npm run lint
+
+# Clean build
+npm run clean
+```
+
+### Web Dashboard (React.js)
+```bash
+# Start development server
+npm start
+
+# Build for production
+npm run build
+
+# Run tests
+npm test
+
+# Lint code
+npm run lint
+
+# Type checking
+npm run type-check
+```
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+#### Mobile App Issues
+- **Metro bundler not starting**: Clear cache with `npx react-native start --reset-cache`
+- **Android build fails**: Check Android SDK installation and environment variables
+- **iOS build fails**: Run `cd ios && pod install` and check Xcode installation
+- **App not connecting to backend**: Verify backend is running on correct port
+
+#### Backend Issues
+- **Database connection error**: Check PostgreSQL service and connection settings
+- **Migration errors**: Run `python manage.py migrate --fake-initial`
+- **Static files not loading**: Run `python manage.py collectstatic`
+- **CORS errors**: Check `CORS_ALLOWED_ORIGINS` in settings
+
+#### Web Dashboard Issues
+- **Build fails**: Clear node_modules and reinstall with `rm -rf node_modules && npm install`
+- **API connection issues**: Verify backend URL in environment variables
+- **Styling issues**: Check Tailwind CSS configuration
+
+### Getting Help
+- Check the [Issues](https://github.com/Telesphore-Uwabera/AnimalGuadian/issues) page
+- Review the [API Documentation](docs/API_DOCUMENTATION.md)
+- Check the [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
 - **JWT** - Authentication tokens
 
 ### Services & APIs

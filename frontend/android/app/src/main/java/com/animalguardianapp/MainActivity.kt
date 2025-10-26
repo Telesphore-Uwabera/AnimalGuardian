@@ -1,4 +1,4 @@
-package com.animalguardianapp
+package com.animalguardianfrontend
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

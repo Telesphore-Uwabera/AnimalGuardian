@@ -79,10 +79,13 @@ npm start
 ### To Start React Native (after Java 17 install):
 ```bash
 cd frontend
-npx react-native start
+# Start Metro bundler (use this instead of npx react-native start due to known issue)
+npx metro start --config metro.config.js
 # In another terminal:
 npx react-native run-android
 ```
+
+**Note**: Due to a known issue with React Native 0.76 and Metro bundler integration, use `npx metro start` instead of `npx react-native start` to avoid the "Cannot read properties of undefined (reading 'handle')" error.
 
 ## 📊 Dashboard Statistics
 

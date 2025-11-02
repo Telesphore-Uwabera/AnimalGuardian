@@ -9,7 +9,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'id', 'phone_number', 'first_name', 'last_name', 'email',
+            'id', 'username', 'phone_number', 'first_name', 'last_name', 'email',
             'gender', 'date_of_birth', 'province', 'district', 'sector',
             'cell', 'village', 'preferred_language', 'user_type',
             'password', 'password_confirm'

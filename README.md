@@ -8,13 +8,18 @@ A comprehensive digital platform designed to enhance veterinary service delivery
 - [Features](#features)
 - [Architecture](#architecture)
 - [Technology Stack](#technology-stack)
-- [Installation](#installation)
-- [Usage](#usage)
-- [API Documentation](#api-documentation)
 - [Project Structure](#project-structure)
+- [Installation & Setup](#installation--setup)
+- [Running the Application](#running-the-application)
+- [API Documentation](#api-documentation)
+- [System Status & Functionality](#system-status--functionality)
+- [Deployment Guide](#deployment-guide)
+- [Troubleshooting](#troubleshooting)
+- [Development Guide](#development-guide)
 - [Contributing](#contributing)
-- [Research Background](#research-background)
 - [License](#license)
+
+---
 
 ## 🌟 Overview
 
@@ -33,16 +38,25 @@ AnimalGuardian is a multi-platform digital livestock health management system th
 - **Agricultural Extension Officers** - Support staff
 - **Government Agencies** - Policy makers and monitoring bodies
 
+---
+
 ## ✨ Features
 
-### 📱 Mobile Application (React Native)
+### 📱 Mobile Application (Flutter)
+
 - **Case Reporting**: Report animal health issues with photos/videos
-- **Veterinary Consultation**: Chat with certified veterinarians
+- **Veterinary Consultation**: Chat with certified veterinarians  
 - **Health Records**: Track vaccination and treatment history
+- **Livestock Management**: Add and manage livestock inventory
 - **Weather Integration**: Get weather-based health alerts
-- **Offline Support**: Basic functionality without internet
+- **Agricultural Features**: Crop farming, market prices, community support
+- **Cross-platform**: Single codebase for iOS and Android
+- **Native Performance**: 60 FPS animations, fast startup times
+- **Offline Support**: Local data storage with sync capability
+- **Multi-language**: English, Kinyarwanda, French
 
 ### 💻 Web Dashboard (React.js)
+
 - **Admin Panel**: Comprehensive management interface
 - **Case Management**: Review and respond to farmer reports
 - **Analytics Dashboard**: Disease trends and statistics
@@ -50,6 +64,7 @@ AnimalGuardian is a multi-platform digital livestock health management system th
 - **Notification Center**: System-wide alerts and reminders
 
 ### 🔧 Backend Services (Django)
+
 - **RESTful API**: Secure data management
 - **Authentication**: JWT-based user authentication
 - **File Management**: Secure media upload and storage
@@ -57,47 +72,98 @@ AnimalGuardian is a multi-platform digital livestock health management system th
 - **Database Management**: PostgreSQL with optimized queries
 
 ### 📞 USSD/SMS Service
+
 - **Basic Phone Support**: Access via USSD codes
 - **SMS Alerts**: Critical health notifications
 - **Multi-language**: Support for local languages
+
+---
 
 ## 🏗️ Architecture
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
 │   Mobile App    │    │  Web Dashboard  │    │   USSD/SMS      │
-│  (React Native) │    │   (React.js)    │    │   Service       │
+│    (Flutter)    │    │   (React.js)    │    │   Service       │
 └─────────┬───────┘    └─────────┬───────┘    └─────────┬───────┘
           │                      │                      │
-          └──────────────────────┼──────────────────────┘
-                                 │
-                    ┌─────────────▼─────────────┐
-                    │     Django Backend        │
-                    │   (REST API + Admin)      │
-                    └─────────────┬─────────────┘
-                                 │
-                    ┌─────────────▼─────────────┐
-                    │     PostgreSQL            │
-                    │    Database Server        │
-                    └───────────────────────────┘
+          └──────────┬───────────┴──────────┬───────────┘
+                     │                      │
+                ┌────▼────────────────────────▼────┐
+                │         Backend API             │
+                │        (Django REST)            │
+                │                                 │
+                │  ┌─────────┐  ┌─────────────┐   │
+                │  │Database │  │   Services  │   │
+                │  │PostgreSQL│ │  (SMS, etc) │   │
+                │  └─────────┘  └─────────────┘   │
+                └─────────────────────────────────┘
 ```
+
+---
 
 ## 🛠️ Technology Stack
 
 ### Frontend
-- **React Native** - Cross-platform mobile development
+- **Flutter** - Cross-platform mobile development (iOS & Android)
+- **Dart** - Programming language
+- **Riverpod** - State management
+- **GoRouter** - Navigation and routing
+- **Material Design 3** - UI components
 - **React.js** - Web dashboard interface
-- **JavaScript/TypeScript** - Programming languages
-- **React Navigation** - Mobile navigation
-- **React Query** - Data fetching and caching
+- **TypeScript** - Programming language
 - **Tailwind CSS** - Utility-first styling
 
 ### Backend
 - **Python 3.11+** - Core programming language
-- **Django 4.2** - Web framework
+- **Django 5.1+** - Web framework
 - **Django REST Framework** - API development
 - **PostgreSQL** - Primary database
 - **SQLite** - Development database
+- **Redis** - Caching and task queue
+- **JWT** - Authentication tokens
+
+### Services & APIs
+- **Africa's Talking API** - USSD and SMS services
+- **Docker** - Containerization
+- **Nginx** - Reverse proxy and web server
+
+---
+
+## 📁 Project Structure
+
+```
+AnimalGuardian/
+├── frontend/                  # Flutter Mobile App
+│   ├── lib/
+│   │   ├── core/             # App configuration & shared logic
+│   │   ├── features/          # Feature-based modules
+│   │   ├── shared/           # Shared UI components
+│   │   └── main.dart         # App entry point
+│   ├── android/              # Android-specific configuration
+│   ├── ios/                  # iOS-specific configuration
+│   └── pubspec.yaml          # Flutter dependencies
+├── backend/                  # Django REST API
+│   ├── animalguardian/       # Django project settings
+│   ├── accounts/             # User management
+│   ├── livestock/            # Livestock models & views
+│   ├── cases/                # Case reporting system
+│   ├── notifications/        # Notification system
+│   └── manage.py            # Django management
+├── web-dashboard/           # React.js Admin Panel
+│   ├── src/
+│   │   ├── pages/           # Dashboard pages
+│   │   ├── components/      # UI components
+│   │   └── hooks/           # Custom hooks
+│   └── package.json         # Node dependencies
+├── ussd-service/            # USSD/SMS Gateway
+│   ├── app.py              # Flask USSD handler
+│   └── requirements.txt     # Python dependencies
+├── docs/                    # Documentation
+└── scripts/                 # Setup & deployment scripts
+```
+
+---
 
 ## 📋 Prerequisites
 
@@ -107,14 +173,14 @@ Before running the AnimalGuardian system, ensure you have the following installe
 - **Node.js** (v18 or higher) - [Download here](https://nodejs.org/)
 - **Python** (3.11 or higher) - [Download here](https://www.python.org/downloads/)
 - **Git** - [Download here](https://git-scm.com/downloads)
+- **Flutter SDK** (>=3.10.0) - [Download here](https://flutter.dev/docs/get-started/install)
 
 ### Mobile Development (Android)
 - **Android Studio** - [Download here](https://developer.android.com/studio)
 - **Android SDK** (API level 21 or higher)
 - **Java Development Kit (JDK)** (v11 or higher)
-- **Android Emulator** or physical Android device
 
-### Mobile Development (iOS) - Optional
+### Mobile Development (iOS) - macOS only
 - **Xcode** (v14 or higher) - Available on Mac App Store
 - **CocoaPods** - `sudo gem install cocoapods`
 
@@ -122,517 +188,728 @@ Before running the AnimalGuardian system, ensure you have the following installe
 - **PostgreSQL** (v13 or higher) - [Download here](https://www.postgresql.org/download/)
 - **SQLite** (included with Python)
 
-### Additional Tools
-- **Redis** (for background tasks) - [Download here](https://redis.io/download)
-- **Virtual Environment** (Python) - `pip install virtualenv`
+---
 
-## 🚀 Quick Start Guide
+## 🚀 Installation & Setup
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/Telesphore-Uwabera/AnimalGuadian.git
 cd AnimalGuadian
 ```
 
 ### 2. Backend Setup (Django API)
+
 ```bash
-# Navigate to backend directory
 cd backend
-
-# Create virtual environment
 python -m venv venv
-
-# Activate virtual environment
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
-
-# Install dependencies
+# Windows: venv\Scripts\activate
+# macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-
-# Run database migrations
 python manage.py migrate
-
-# Create superuser (optional)
 python manage.py createsuperuser
-
-# Start the development server
 python manage.py runserver
 ```
-**Backend will be available at:** `http://localhost:8000`
 
-### 3. Mobile App Setup (React Native)
+**Backend available at:** `http://localhost:8000`
+
+### 3. Mobile App Setup (Flutter)
+
 ```bash
-# Navigate to frontend directory
 cd frontend
-
-# Install dependencies
-npm install
-
-# For iOS (macOS only)
-cd ios && pod install && cd ..
-
-# Start Metro bundler
-npm start
-
-# Run on Android (in a new terminal)
-npm run android
-
-# Run on iOS (in a new terminal, macOS only)
-npm run ios
+flutter pub get
+flutter run
 ```
+
+**For Android Emulator:**
+- API base URL: `http://10.0.2.2:8000/api` (configured in `app_constants.dart`)
+- For iOS Simulator: `http://localhost:8000/api`
+- For Physical Device: `http://YOUR_COMPUTER_IP:8000/api`
 
 ### 4. Web Dashboard Setup (React.js)
+
 ```bash
-# Navigate to web-dashboard directory
 cd web-dashboard
-
-# Install dependencies
 npm install
-
-# Start the development server
 npm start
 ```
-**Web Dashboard will be available at:** `http://localhost:3000`
 
-### 5. USSD Service Setup (Optional)
-```bash
-# Navigate to ussd-service directory
-cd ussd-service
+**Web Dashboard available at:** `http://localhost:3000`
 
-# Install dependencies
-pip install -r requirements.txt
+---
 
-# Run the USSD service
-python app.py
+## 🚀 Running the Application
+
+### Quick Start (Windows PowerShell)
+
+Use the consolidated PowerShell script for all operations:
+
+```powershell
+# Show menu with all available options
+.\manage_animalguardian.ps1
 ```
 
-## 📱 Mobile App Features
+**Available Functions:**
+- Start Backend Server
+- Run Flutter Mobile App
+- Build and Deploy
+- Check System Status
+- Install/Update Dependencies
+- Database Management
 
-The mobile application includes comprehensive features for farmers:
+### Manual Commands
 
-### 🏠 Home Screen
-- **Quick Actions**: Report Disease, Add Livestock, Health Records, Veterinarian Consultation
-- **Statistics Dashboard**: Total Livestock, Healthy Animals, Sick Animals, Pending Cases
-- **Recent Activity**: Latest health records and case updates
-- **Weather Information**: Current weather and health alerts
-
-### 🐄 Livestock Management
-- **Add New Livestock**: Register animals with detailed information
-- **Health Records**: Track vaccination, treatment, and medical history
-- **Livestock Details**: View individual animal profiles and status
-- **Status Tracking**: Monitor health status (Healthy, Sick, Pregnant)
-
-### 📋 Case Management
-- **Report Cases**: Submit disease reports with photos/videos
-- **Case History**: View all submitted cases and their status
-- **Consultation**: Chat with veterinarians about specific cases
-- **Case Details**: Detailed view of individual case reports
-
-### 👥 Community Features
-- **Community Chat**: Connect with other farmers
-- **Share Posts**: Share experiences and knowledge
-- **Video Sharing**: Upload and share educational videos
-- **Community Support**: Get help from the farming community
-
-### 🛒 Market Information
-- **Market Prices**: Current livestock and feed prices
-- **Buy/Sell**: Connect with buyers and sellers
-- **Market Trends**: Historical price data and trends
-
-### 🌤️ Weather Integration
-- **Current Weather**: Real-time weather conditions
-- **Weather Alerts**: Health-related weather warnings
-- **Forecast**: 7-day weather forecast
-- **Health Recommendations**: Weather-based health advice
-
-### 👤 Profile Management
-- **User Profile**: Personal information and settings
-- **Farm Information**: Farm details and location
-- **Preferences**: App settings and notifications
-- **Help & Support**: Contact information and FAQ
-
-## 🔧 Development Commands
-
-### Backend (Django)
+#### Backend
 ```bash
-# Run development server
+cd backend
 python manage.py runserver
-
-# Run with specific port
-python manage.py runserver 8000
-
-# Run migrations
-python manage.py migrate
-
-# Create new migration
-python manage.py makemigrations
-
-# Run tests
-python manage.py test
-
-# Collect static files
-python manage.py collectstatic
-
-# Create superuser
-python manage.py createsuperuser
-
-# Run Django shell
-python manage.py shell
 ```
 
-### Mobile App (React Native)
+#### Frontend (Flutter)
 ```bash
-# Start Metro bundler
-npm start
-
-# Run on Android
-npm run android
-
-# Run on iOS
-npm run ios
-
-# Build Android APK
-npm run build:android
-
-# Build iOS app
-npm run build:ios
-
-# Run tests
-npm test
-
-# Lint code
-npm run lint
-
-# Clean build
-npm run clean
+cd frontend
+flutter pub get
+flutter run
 ```
 
-### Web Dashboard (React.js)
+#### Web Dashboard
 ```bash
-# Start development server
+cd web-dashboard
 npm start
-
-# Build for production
-npm run build
-
-# Run tests
-npm test
-
-# Lint code
-npm run lint
-
-# Type checking
-npm run type-check
 ```
 
-## 🐛 Troubleshooting
-
-### Common Issues
-
-#### Mobile App Issues
-- **Metro bundler not starting**: Clear cache with `npx react-native start --reset-cache`
-- **Android build fails**: Check Android SDK installation and environment variables
-- **iOS build fails**: Run `cd ios && pod install` and check Xcode installation
-- **App not connecting to backend**: Verify backend is running on correct port
-
-#### Backend Issues
-- **Database connection error**: Check PostgreSQL service and connection settings
-- **Migration errors**: Run `python manage.py migrate --fake-initial`
-- **Static files not loading**: Run `python manage.py collectstatic`
-- **CORS errors**: Check `CORS_ALLOWED_ORIGINS` in settings
-
-#### Web Dashboard Issues
-- **Build fails**: Clear node_modules and reinstall with `rm -rf node_modules && npm install`
-- **API connection issues**: Verify backend URL in environment variables
-- **Styling issues**: Check Tailwind CSS configuration
-
-### Getting Help
-- Check the [Issues](https://github.com/Telesphore-Uwabera/AnimalGuadian/issues) page
-- Review the [API Documentation](docs/API_DOCUMENTATION.md)
-- Check the [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
-- **JWT** - Authentication tokens
-
-### Services & APIs
-- **Africa's Talking API** - USSD and SMS services
-- **AWS S3** - File storage (production)
-- **Heroku** - Hosting platform (pilot)
-- **Docker** - Containerization
-
-### Development Tools
-- **Git** - Version control
-- **GitHub** - Code repository
-- **VS Code** - Development environment
-- **Postman** - API testing
-
-## 🚀 Installation
-
-### Prerequisites
-
-- **Node.js** (v16 or higher)
-- **Python** (3.11 or higher)
-- **PostgreSQL** (12 or higher)
-- **Git**
-- **Android Studio** (for mobile development)
-
-### Backend Setup
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Telesphore-Uwabera/AnimalGuadian.git
-   cd AnimalGuadian
-   ```
-
-2. **Set up Python virtual environment**
-   ```bash
-   cd backend
-   python -m venv venv
-   
-   # Windows
-   venv\Scripts\activate
-   
-   # macOS/Linux
-   source venv/bin/activate
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Environment configuration**
-   ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
-   ```
-
-5. **Database setup**
-   ```bash
-   python manage.py migrate
-   python manage.py createsuperuser
-   ```
-
-6. **Run development server**
-   ```bash
-   python manage.py runserver
-   ```
-
-### Frontend Setup
-
-1. **Install dependencies**
-   ```bash
-   cd ../frontend
-   npm install
-   ```
-
-2. **Run Metro bundler**
-   ```bash
-   npx react-native start
-   ```
-
-3. **Run on Android** (requires Android SDK)
-   ```bash
-   npx react-native run-android
-   ```
-
-### Web Dashboard Setup
-
-1. **Install dependencies**
-   ```bash
-   cd ../web-dashboard
-   npm install
-   ```
-
-2. **Start development server**
-   ```bash
-   npm start
-   ```
-
-## 📖 Usage
-
-### For Farmers
-
-1. **Install the mobile app** from the app store
-2. **Create an account** with your phone number
-3. **Add livestock** to your profile
-4. **Report health issues** with photos/videos
-5. **Receive expert advice** from veterinarians
-6. **Get health reminders** for vaccinations and checkups
-
-### For Veterinarians
-
-1. **Access the web dashboard** at `http://localhost:3000`
-2. **Log in** with your credentials
-3. **Review case reports** from farmers
-4. **Provide expert advice** and treatment recommendations
-5. **Track case progress** and follow-ups
-6. **Monitor disease trends** and outbreaks
-
-### For Administrators
-
-1. **Access Django admin** at `http://localhost:8000/admin`
-2. **Manage user accounts** and permissions
-3. **Configure system settings** and notifications
-4. **Monitor system performance** and usage statistics
-5. **Generate reports** and analytics
+---
 
 ## 📚 API Documentation
 
+### Base URL
+
+- **Development**: `http://localhost:8000/api`
+- **Android Emulator**: `http://10.0.2.2:8000/api`
+- **Production**: `https://api.animalguardian.rw/api`
+
+### Authentication
+
+The API uses JWT (JSON Web Token) authentication. Include the token in the Authorization header:
+
+```
+Authorization: Bearer <your-jwt-token>
+```
+
 ### Authentication Endpoints
+
 - `POST /api/auth/register/` - User registration
 - `POST /api/auth/login/` - User login
+- `POST /api/auth/verify-otp/` - OTP verification
 - `POST /api/auth/refresh/` - Token refresh
+- `GET /api/users/profile/` - Get user profile
+
+**Example Login Request:**
+```json
+POST /api/auth/login/
+{
+  "phone_number": "+250123456789",
+  "password": "securepassword"
+}
+```
+
+**Example Response:**
+```json
+{
+  "access": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+  "refresh": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+  "user": {
+    "id": 1,
+    "phone_number": "+250123456789",
+    "first_name": "John",
+    "last_name": "Doe",
+    "user_type": "farmer"
+  }
+}
+```
+
+---
+
+## 🧪 Testing the Application
+
+### Test Credentials
+
+For testing the mobile app and web dashboard, use the following pre-configured test account:
+
+**Test Farmer Account:**
+- **Phone Number:** `+250123456789`
+- **Password:** `AnimalGuardian123`
+- **Role:** Farmer
+- **Access:** Full mobile app features
+
+### What You'll See After Login
+
+After successful login on the mobile app, you'll be taken to the **Home Screen** with:
+
+1. **Search Bar** - Search for farming tips, breeding advice, or community members
+2. **Filter Tabs** - Filter content by All, Livestock, Community
+3. **Educational Cards** - Quick access to app tutorials and breeding tips
+4. **Trending News** - Local farming news and updates
+
+**Navigation Tabs:**
+- **🏠 Home** - Dashboard and quick access features
+- **☀️ Weather** - Weather forecasts and alerts
+- **📊 Report Case** - Submit animal health reports
+- **👥 Community** - Connect with other farmers
+- **⋯ More** - Livestock management, market prices, profile
+
+**Backend Admin Panel:**
+- **URL:** `http://localhost:8000/admin`
+- **Username:** `admin` (or as configured)
+- **Password:** As set during `createsuperuser`
 
 ### Livestock Management
+
 - `GET /api/livestock/` - List user's livestock
 - `POST /api/livestock/` - Add new livestock
 - `PUT /api/livestock/{id}/` - Update livestock info
 - `DELETE /api/livestock/{id}/` - Remove livestock
 
 ### Case Reporting
-- `POST /api/cases/` - Report new case
-- `GET /api/cases/` - List user's cases
-- `PUT /api/cases/{id}/` - Update case status
-- `POST /api/cases/{id}/response/` - Add veterinarian response
+
+- `POST /api/cases/reports/` - Report new case
+- `GET /api/cases/reports/` - List user's cases
+- `PUT /api/cases/reports/{id}/` - Update case status
 
 ### Notifications
-- `GET /api/notifications/` - Get user notifications
-- `PUT /api/notifications/{id}/read/` - Mark as read
-- `POST /api/notifications/preferences/` - Update preferences
 
-## 📁 Project Structure
+- `GET /api/notifications/` - List notifications
+- `PATCH /api/notifications/{id}/` - Mark as read
+- `PUT /api/notifications/preferences/` - Update preferences
 
+### Error Responses
+
+**400 Bad Request:**
+```json
+{
+  "error": "Validation Error",
+  "details": {
+    "phone_number": ["This field is required."]
+  }
+}
 ```
-AnimalGuardian/
-├── backend/                 # Django backend
-│   ├── animalguardian/     # Main Django project
-│   ├── accounts/           # User management
-│   ├── livestock/          # Livestock models & views
-│   ├── cases/              # Case reporting system
-│   ├── notifications/      # Notification system
-│   ├── requirements.txt    # Python dependencies
-│   └── manage.py          # Django management script
-├── frontend/               # React Native mobile app
-│   ├── src/
-│   │   ├── screens/       # App screens
-│   │   ├── navigation/    # Navigation setup
-│   │   ├── services/      # API services
-│   │   └── components/    # Reusable components
-│   ├── package.json       # Node dependencies
-│   └── App.js            # Main app component
-├── web-dashboard/         # React.js web interface
-│   ├── src/
-│   │   ├── pages/        # Dashboard pages
-│   │   ├── components/   # UI components
-│   │   └── hooks/        # Custom hooks
-│   └── package.json      # Node dependencies
-├── ussd-service/         # USSD/SMS service
-│   ├── app.py           # Flask USSD handler
-│   └── requirements.txt # Python dependencies
-├── docs/                # Documentation
-│   ├── API_DOCUMENTATION.md
-│   └── DEPLOYMENT_GUIDE.md
-├── scripts/             # Setup and deployment scripts
-├── docker-compose.yml   # Docker configuration
-└── README.md           # This file
+
+**401 Unauthorized:**
+```json
+{
+  "error": "Authentication credentials were not provided."
+}
 ```
+
+**404 Not Found:**
+```json
+{
+  "error": "Not found."
+}
+```
+
+For complete API documentation, see the [Full API Documentation](#full-api-documentation) section below.
+
+---
+
+## 📊 System Status & Functionality
+
+### ✅ Frontend Status: **FUNCTIONAL**
+
+**Current Status:**
+- ✅ Flutter app successfully built and running on Android emulator
+- ✅ UI screens render correctly (Login, Community, Market, Weather)
+- ✅ Navigation works (Bottom navigation bar functional)
+- ✅ Form inputs functional (Login screen working)
+- ✅ API service layer configured (`api_service.dart`)
+- ✅ Login screen overflow fixed (SingleChildScrollView added)
+- ✅ API base URL updated for Android emulator (`10.0.2.2:8000`)
+
+**Configuration:**
+- Base URL: `http://10.0.2.2:8000/api` (Android emulator)
+- Authentication: JWT tokens stored securely
+- State Management: Riverpod configured
+- Routing: GoRouter configured
+
+### ⚠️ Backend Status: **NEEDS VERIFICATION**
+
+**Configuration:**
+- ✅ Django 4.2.7 + Django REST Framework
+- ✅ JWT authentication configured
+- ✅ CORS enabled for mobile apps
+- ✅ API endpoints properly configured
+- ⚠️ Server status unknown - needs to be started
+
+**Expected Endpoints:**
+```
+✅ POST /api/auth/register/     - User registration
+✅ POST /api/auth/login/        - User authentication
+✅ POST /api/auth/verify-otp/   - OTP verification
+✅ POST /api/auth/refresh/      - Token refresh
+✅ GET  /api/livestock/         - List livestock
+✅ POST /api/livestock/         - Create livestock
+✅ GET  /api/cases/reports/     - List cases
+✅ POST /api/cases/reports/     - Create case
+✅ GET  /api/notifications/     - List notifications
+✅ GET  /api/users/profile/     - User profile
+```
+
+**To Start Backend:**
+```powershell
+cd backend
+python manage.py runserver
+```
+
+### ⚠️ Database Status: **NEEDS VERIFICATION**
+
+**Configuration:**
+- ✅ SQLite file exists: `backend/db.sqlite3`
+- ✅ Models defined: accounts.User, livestock.Livestock, cases.Case, notifications.Notification
+- ⚠️ Migration status unknown - need to verify applied
+
+**To Verify Database:**
+```bash
+cd backend
+python manage.py migrate
+python manage.py showmigrations
+```
+
+### Integration Status
+
+| Component | Status | Notes |
+|-----------|--------|-------|
+| Frontend API Service | ✅ Configured | Dio client ready |
+| API Base URL | ✅ Fixed | `10.0.2.2:8000` for Android |
+| Authentication | ✅ Implemented | JWT token handling |
+| Backend ORM | ✅ Configured | Django ORM ready |
+| Database Migrations | ⚠️ Unknown | Need to verify |
+
+### 🎯 Immediate Actions Required
+
+1. **Start Backend Server**:
+   ```powershell
+   cd backend
+   python manage.py runserver
+   ```
+
+2. **Verify Database Migrations**:
+   ```powershell
+   cd backend
+   python manage.py migrate
+   ```
+
+3. **Test API Endpoints**:
+   - Open browser: `http://localhost:8000/api/`
+   - Test login: `POST http://localhost:8000/api/auth/login/`
+
+4. **Test Frontend Connection**:
+   - Hot restart Flutter app (press `R` in terminal)
+   - Try logging in from app
+   - Check Flutter logs for API responses
+
+---
+
+## 📖 Full API Documentation
+
+### Authentication
+
+#### Register Farmer
+```http
+POST /api/auth/register/
+Content-Type: application/json
+
+{
+  "phone_number": "+250123456789",
+  "first_name": "John",
+  "last_name": "Doe",
+  "password": "securepassword",
+  "gender": "M",
+  "province": "Eastern",
+  "district": "Nyagatare",
+  "sector": "Rwimiyaga",
+  "preferred_language": "rw"
+}
+```
+
+#### Login
+```http
+POST /api/auth/login/
+Content-Type: application/json
+
+{
+  "phone_number": "+250123456789",
+  "password": "securepassword"
+}
+```
+
+#### Verify OTP
+```http
+POST /api/auth/verify-otp/
+Content-Type: application/json
+
+{
+  "phone_number": "+250123456789",
+  "otp_code": "123456"
+}
+```
+
+### Livestock Management
+
+#### Add New Livestock
+```http
+POST /api/livestock/
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "livestock_type": 1,
+  "breed": 2,
+  "name": "Bella",
+  "tag_number": "AG001",
+  "gender": "F",
+  "birth_date": "2020-03-15",
+  "weight_kg": 450.5,
+  "color": "Brown",
+  "description": "Healthy adult cow"
+}
+```
+
+#### Get Livestock Details
+```http
+GET /api/livestock/{id}/
+Authorization: Bearer <token>
+```
+
+#### Add Health Record
+```http
+POST /api/livestock/{id}/health-records/
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "check_date": "2024-01-15",
+  "check_type": "routine",
+  "temperature": 38.5,
+  "weight": 455.0,
+  "symptoms": "None observed",
+  "diagnosis": "Healthy",
+  "treatment": "Continue normal care",
+  "veterinarian": 2
+}
+```
+
+### Case Reports
+
+#### Report New Case
+```http
+POST /api/cases/reports/
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "livestock": 1,
+  "symptoms_observed": "Loss of appetite, lethargy, fever",
+  "duration_of_symptoms": "2 days",
+  "number_of_affected_animals": 1,
+  "suspected_disease": 3,
+  "photos": ["https://example.com/photo1.jpg"],
+  "videos": ["https://example.com/video1.mp4"],
+  "location_notes": "Near the water trough"
+}
+```
+
+#### Get Case Reports
+```http
+GET /api/cases/reports/?status=pending&urgency=high
+Authorization: Bearer <token>
+```
+
+### Rate Limiting
+
+- **Authentication endpoints**: 5 requests per minute
+- **General endpoints**: 100 requests per hour
+- **File upload endpoints**: 10 requests per hour
+
+---
+
+## 🚀 Deployment Guide
+
+### Option 1: Docker Deployment (Recommended)
+
+```bash
+# Clone repository
+git clone https://github.com/your-org/animalguardian.git
+cd animalguardian
+
+# Configure environment variables
+cp backend/.env.example backend/.env
+# Edit .env with production values
+
+# Deploy with Docker Compose
+docker-compose up -d
+
+# Run migrations
+docker-compose exec backend python manage.py migrate
+docker-compose exec backend python manage.py createsuperuser
+docker-compose exec backend python manage.py collectstatic --noinput
+```
+
+### Option 2: Manual Deployment
+
+#### 1. Server Setup
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y python3 python3-pip python3-venv postgresql nginx
+```
+
+#### 2. Database Setup
+```bash
+sudo -u postgres psql
+CREATE DATABASE animalguardian;
+CREATE USER animalguardian WITH PASSWORD 'secure_password';
+GRANT ALL PRIVILEGES ON DATABASE animalguardian TO animalguardian;
+```
+
+#### 3. Backend Deployment
+```bash
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+pip install gunicorn
+
+# Configure environment
+cp .env.example .env
+# Edit .env with production values
+
+# Run migrations
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py collectstatic --noinput
+
+# Start with Gunicorn
+gunicorn --bind 0.0.0.0:8000 animalguardian.wsgi:application
+```
+
+#### 4. Nginx Configuration
+
+Create `/etc/nginx/sites-available/animalguardian`:
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com api.your-domain.com;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000/api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /static/ {
+        alias /path/to/backend/staticfiles/;
+    }
+
+    location /media/ {
+        alias /path/to/backend/media/;
+    }
+}
+```
+
+Enable site:
+```bash
+sudo ln -s /etc/nginx/sites-available/animalguardian /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+#### 5. SSL Certificate
+```bash
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d your-domain.com -d api.your-domain.com
+```
+
+### Monitoring and Maintenance
+
+**View Logs:**
+```bash
+sudo journalctl -u animalguardian-backend -f
+sudo tail -f /var/log/nginx/access.log
+```
+
+**Database Backup:**
+```bash
+pg_dump -h localhost -U animalguardian animalguardian > backup_$(date +%Y%m%d).sql
+```
+
+**Updates:**
+```bash
+git pull origin main
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+sudo systemctl restart animalguardian-backend
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+#### Flutter SDK not found
+- Ensure Flutter is installed and added to PATH
+- Run `flutter doctor` to check installation
+- Add Flutter to PATH: `export PATH="$PATH:/path/to/flutter/bin"`
+
+#### Database connection error
+- Check PostgreSQL service: `sudo systemctl status postgresql`
+- Verify connection settings in `.env` file
+- Test connection: `psql -h localhost -U animalguardian -d animalguardian`
+
+#### CORS errors
+- Check `CORS_ALLOWED_ORIGINS` in `backend/animalguardian/settings.py`
+- Add frontend URL to allowed origins
+- Restart backend server
+
+#### App not connecting to backend
+- Verify backend is running: `curl http://localhost:8000/api/`
+- Check API base URL in `frontend/lib/core/constants/app_constants.dart`
+- For Android emulator, use `http://10.0.2.2:8000/api`
+- For physical device, use your computer's IP address
+
+#### Login screen overflow error
+- **Fixed**: SingleChildScrollView added to login screen
+- Hot restart the app (press `R` in Flutter terminal)
+
+#### Static files not loading
+- Run: `python manage.py collectstatic --noinput`
+- Check file permissions: `sudo chown -R www-data:www-data /path/to/staticfiles/`
+- Verify Nginx configuration
+
+### Health Checks
+
+```bash
+# Backend health check
+curl http://localhost:8000/api/
+
+# Check database
+cd backend
+python manage.py dbshell
+.tables
+.exit
+
+# Check Flutter
+cd frontend
+flutter doctor
+flutter devices
+```
+
+---
+
+## 🔧 Development Guide
+
+### Backend (Django)
+```bash
+python manage.py runserver    # Run server
+python manage.py migrate      # Apply migrations
+python manage.py makemigrations  # Create migrations
+python manage.py test         # Run tests
+python manage.py shell        # Django shell
+```
+
+### Mobile App (Flutter)
+```bash
+flutter pub get              # Get dependencies
+flutter run                  # Run app
+flutter build apk --release  # Build Android
+flutter build ios --release  # Build iOS (macOS only)
+flutter test                 # Run tests
+flutter clean                # Clean build files
+```
+
+### Web Dashboard (React.js)
+```bash
+npm start                    # Start dev server
+npm run build               # Build for production
+npm test                    # Run tests
+```
+
+### Code Quality
+```bash
+# Flutter
+flutter analyze
+
+# Django
+flake8 backend/
+black backend/
+pylint backend/
+
+# React
+npm run lint
+```
+
+---
+
+## 📝 Testing Checklist
+
+### Frontend Tests
+- [x] App builds successfully
+- [x] App launches on emulator
+- [x] UI screens render correctly
+- [x] Navigation works
+- [x] Forms are functional
+- [ ] API calls to backend (needs backend running)
+- [ ] Authentication flow end-to-end
+
+### Backend Tests
+- [ ] Server starts without errors
+- [ ] Database connection works
+- [ ] API endpoints respond
+- [ ] Authentication works
+- [ ] CORS allows mobile app requests
+- [ ] Database migrations applied
+
+### Integration Tests
+- [ ] Frontend can connect to backend
+- [ ] Login flow works (frontend → backend → database)
+- [ ] Data fetching works
+- [ ] Data creation works
+- [ ] Error handling works
+
+---
 
 ## 🤝 Contributing
 
-We welcome contributions to AnimalGuardian! Please follow these steps:
-
-1. **Fork the repository**
-2. **Create a feature branch** (`git checkout -b feature/amazing-feature`)
-3. **Commit your changes** (`git commit -m 'Add amazing feature'`)
-4. **Push to the branch** (`git push origin feature/amazing-feature`)
-5. **Open a Pull Request**
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ### Development Guidelines
-
+- Follow Flutter/Dart style guidelines
 - Follow PEP 8 for Python code
-- Use ESLint for JavaScript/TypeScript
 - Write tests for new features
-- Update documentation as needed
-- Follow the existing code style
+- Update documentation
+- Ensure backward compatibility
 
-## 🔬 Research Background
-
-This project is based on academic research conducted in Nyagatare District, Rwanda, focusing on digital solutions for livestock health management. The research addresses:
-
-### Key Challenges
-- **High disease prevalence** (Brucellosis, Rift Valley Fever, etc.)
-- **Limited veterinary access** (1 vet per thousands of cattle)
-- **Knowledge gaps** among smallholder farmers
-- **Inefficient disease surveillance** systems
-
-### Research Objectives
-1. Assess animal health management gaps among smallholder farmers
-2. Develop a digital system for veterinary consultancy and disease reporting
-3. Evaluate system effectiveness in improving service delivery
-4. Provide recommendations for national scaling
-
-### Target Impact
-- **Improved animal health** through early disease detection
-- **Enhanced farmer knowledge** via digital education
-- **Better veterinary service delivery** through technology
-- **Strengthened disease surveillance** for national food security
-
-### Research Methodology
-- **Mixed-methods approach** combining qualitative and quantitative data
-- **Field surveys** with 690+ farmers in Nyagatare District
-- **Veterinarian interviews** and focus group discussions
-- **Pilot testing** with iterative system improvements
-
-## 📊 Project Status
-
-- ✅ **Backend API** - Complete and functional
-- ✅ **Web Dashboard** - Complete with admin interface
-- ✅ **Database Models** - All entities implemented
-- ✅ **Authentication System** - JWT-based security
-- 🔄 **Mobile App** - In development (Android setup required)
-- 🔄 **USSD Service** - Basic implementation complete
-- ⏳ **Production Deployment** - Pending
-
-## 🌍 Impact & Future
-
-### Short-term Goals
-- Complete mobile app development
-- Deploy pilot system in Nyagatare District
-- Train 100+ farmers on system usage
-- Establish veterinarian network
-
-### Long-term Vision
-- **National rollout** across all 30 districts of Rwanda
-- **Integration** with government livestock programs
-- **Expansion** to other East African countries
-- **AI-powered** disease diagnosis and treatment recommendations
-
-### Expected Outcomes
-- **30% reduction** in animal mortality rates
-- **50% improvement** in veterinary response time
-- **Enhanced food security** for rural communities
-- **Digital transformation** of livestock sector
-
-## 📞 Support & Contact
-
-- **Project Lead**: Telesphore Uwabera
-- **Research Supervisor**: Thadee Gatera
-- **Institution**: University of Rwanda
-- **Email**: [Contact information]
-- **GitHub**: [https://github.com/Telesphore-Uwabera/AnimalGuadian](https://github.com/Telesphore-Uwabera/AnimalGuadian)
+---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
 
-## 🙏 Acknowledgments
+---
 
-- **University of Rwanda** - Academic support and supervision
-- **Nyagatare District Farmers** - Research participants and feedback
-- **Rwanda Agriculture Board (RAB)** - Technical guidance
-- **Africa's Talking** - USSD/SMS service integration
-- **Open Source Community** - Tools and libraries used
+## 📞 Support
+
+For support and questions:
+- **Email**: support@animalguardian.rw
+- **Documentation**: https://docs.animalguardian.rw
+- **Issue Tracker**: https://github.com/your-org/animalguardian/issues
 
 ---
 

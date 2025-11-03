@@ -169,24 +169,46 @@ AnimalGuardian/
 
 Before running the AnimalGuardian system, ensure you have the following installed:
 
-### System Requirements
+### Core Requirements (All Platforms)
 - **Node.js** (v18 or higher) - [Download here](https://nodejs.org/)
-- **Python** (3.11 or higher) - [Download here](https://www.python.org/downloads/)
+  - Verify: `node --version` (should show v18+)
+- **Python** (3.11, 3.12, or 3.13) - [Download here](https://www.python.org/downloads/)
+  - Verify: `python --version` (should show 3.11+)
 - **Git** - [Download here](https://git-scm.com/downloads)
-- **Flutter SDK** (>=3.10.0) - [Download here](https://flutter.dev/docs/get-started/install)
+  - Verify: `git --version`
+- **SQLite** (included with Python)
 
-### Mobile Development (Android)
+### Mobile Development (Android) - Required for Mobile App
+- **Flutter SDK** (>=3.10.0) - [Download here](https://flutter.dev/docs/get-started/install)
+  - Verify: `flutter --version` and `flutter doctor`
 - **Android Studio** - [Download here](https://developer.android.com/studio)
 - **Android SDK** (API level 21 or higher)
-- **Java Development Kit (JDK)** (v11 or higher)
+- **Java Development Kit (JDK)** (v11 or higher) - [Download here](https://adoptium.net/)
+  - Verify: `java --version` (should show 11+)
 
-### Mobile Development (iOS) - macOS only
+### Mobile Development (iOS) - Optional, macOS only
 - **Xcode** (v14 or higher) - Available on Mac App Store
 - **CocoaPods** - `sudo gem install cocoapods`
+  - Verify: `pod --version`
 
-### Database
-- **PostgreSQL** (v13 or higher) - [Download here](https://www.postgresql.org/download/)
-- **SQLite** (included with Python)
+### Optional Services
+- **PostgreSQL** (v13 or higher) - [Download here](https://www.postgresql.org/download/) - For production use
+- **Redis** - For background tasks and caching
+- **Africa's Talking Account** - For USSD/SMS functionality
+  - Sign up at [africastalking.com](https://africastalking.com)
+
+### Quick Verification
+
+Run these commands to verify all prerequisites:
+
+```bash
+# Verify all installed tools
+python --version    # Should be 3.11+
+node --version      # Should be v18+
+git --version       # Any recent version
+flutter --version   # Should be >=3.10.0
+java --version      # Should be 11+ (for Android)
+```
 
 ---
 
@@ -201,18 +223,34 @@ cd AnimalGuadian
 
 ### 2. Backend Setup (Django API)
 
+**Using requirements-simple.txt (recommended for Python 3.13):**
 ```bash
 cd backend
 python -m venv venv
-# Windows: venv\Scripts\activate
-# macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
+# Windows PowerShell:
+.\venv\Scripts\Activate.ps1
+# Windows CMD:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+
+# Install dependencies (use simple requirements for Python 3.13+)
+pip install -r requirements-simple.txt
+
+# Run database migrations
 python manage.py migrate
+
+# Create admin user (optional, follow prompts)
 python manage.py createsuperuser
+
+# Start development server
 python manage.py runserver
 ```
 
 **Backend available at:** `http://localhost:8000`
+**Admin Panel:** `http://localhost:8000/admin`
+
+**Note:** If you encounter issues with `Pillow` on Python 3.13+, use `requirements-simple.txt` instead.
 
 ### 3. Mobile App Setup (Flutter)
 
@@ -237,47 +275,167 @@ npm start
 
 **Web Dashboard available at:** `http://localhost:3000`
 
+### 5. USSD Service Setup (Optional)
+
+For USSD/SMS functionality via Africa's Talking:
+
+```bash
+cd ussd-service
+
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+# Windows PowerShell:
+.\venv\Scripts\Activate.ps1
+# Windows CMD:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+
+# Install dependencies (simple version for local development)
+pip install -r requirements-simple.txt
+
+# Create .env file (if not exists)
+if (!(Test-Path .env)) {
+    @"
+AFRICASTALKING_USERNAME=your_username
+AFRICASTALKING_API_KEY=your_api_key
+BACKEND_API_URL=http://localhost:8000/api
+"@ | Out-File -FilePath .env -Encoding utf8
+}
+
+# Run USSD service
+python app.py
+```
+
+**USSD Service available at:** `http://localhost:5000`
+**Health Check:** `http://localhost:5000/health`
+
+**Configuration:**
+- Create `.env` file with:
+  ```env
+  AFRICASTALKING_USERNAME=your_username
+  AFRICASTALKING_API_KEY=your_api_key
+  BACKEND_API_URL=http://localhost:8000/api
+  ```
+
+**Note:** For production with PostgreSQL, use `requirements.txt` instead of `requirements-simple.txt`.
+
 ---
 
 ## 🚀 Running the Application
 
-### Quick Start (Windows PowerShell)
+### Step-by-Step Startup
 
-Use the consolidated PowerShell script for all operations:
+**1. Start Backend Server (Required)**
+
+Open a terminal and run:
+```bash
+cd backend
+.\venv\Scripts\Activate.ps1  # Windows PowerShell
+# or: venv\Scripts\activate  # Windows CMD
+# or: source venv/bin/activate  # macOS/Linux
+python manage.py runserver
+```
+
+✅ Backend will be available at: `http://localhost:8000`
+
+**2. Start Mobile App (Optional)**
+
+Open a **new terminal** and run:
+```bash
+cd frontend
+flutter run
+# Or specify device: flutter run -d emulator-5554
+```
+
+✅ App will launch on connected device/emulator
+
+**3. Start Web Dashboard (Optional)**
+
+Open a **new terminal** and run:
+```bash
+cd web-dashboard
+npm start
+```
+
+✅ Dashboard will be available at: `http://localhost:3000`
+
+**4. Start USSD Service (Optional)**
+
+Open a **new terminal** and run:
+```bash
+cd ussd-service
+.\venv\Scripts\Activate.ps1  # Windows PowerShell
+# or: venv\Scripts\activate  # Windows CMD
+# or: source venv/bin/activate  # macOS/Linux
+python app.py
+```
+
+✅ USSD service will be available at: `http://localhost:5000`
+✅ Health check: `http://localhost:5000/health`
+
+**5. Verify All Services Are Running**
+
+Open a **new terminal** and run:
 
 ```powershell
-# Show menu with all available options
+# PowerShell Verification
+Write-Host "Checking services..." -ForegroundColor Yellow
+
+# Backend
+try {
+    $response = Invoke-WebRequest -Uri "http://localhost:8000/admin/" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+    Write-Host "✓ Backend: RUNNING" -ForegroundColor Green
+} catch {
+    Write-Host "✗ Backend: NOT RUNNING" -ForegroundColor Red
+}
+
+# Web Dashboard
+try {
+    $response = Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+    Write-Host "✓ Web Dashboard: RUNNING" -ForegroundColor Green
+} catch {
+    Write-Host "✗ Web Dashboard: NOT RUNNING" -ForegroundColor Red
+}
+
+# USSD Service
+try {
+    $response = Invoke-RestMethod -Uri "http://localhost:5000/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+    Write-Host "✓ USSD Service: RUNNING" -ForegroundColor Green
+} catch {
+    Write-Host "○ USSD Service: NOT RUNNING (optional)" -ForegroundColor Yellow
+}
+```
+
+**Expected URLs:**
+- Backend: http://localhost:8000
+- Admin Panel: http://localhost:8000/admin
+- API Docs: http://localhost:8000/api/docs
+- Web Dashboard: http://localhost:3000
+- USSD Service: http://localhost:5000
+- USSD Health: http://localhost:5000/health
+
+### Quick Start (Windows PowerShell)
+
+**Verify All Services:**
+```powershell
+.\TEST_SERVICES.ps1
+```
+
+**Use Management Script:**
+```powershell
 .\manage_animalguardian.ps1
 ```
 
-**Available Functions:**
+**Available Management Functions:**
 - Start Backend Server
 - Run Flutter Mobile App
 - Build and Deploy
 - Check System Status
 - Install/Update Dependencies
 - Database Management
-
-### Manual Commands
-
-#### Backend
-```bash
-cd backend
-python manage.py runserver
-```
-
-#### Frontend (Flutter)
-```bash
-cd frontend
-flutter pub get
-flutter run
-```
-
-#### Web Dashboard
-```bash
-cd web-dashboard
-npm start
-```
 
 ---
 
@@ -328,6 +486,64 @@ POST /api/auth/login/
   }
 }
 ```
+
+---
+
+## ✓ Verify Installation
+
+### Check Prerequisites
+
+Run these commands to verify your installation:
+
+```bash
+# Check Python version (should be 3.11, 3.12, or 3.13)
+python --version
+
+# Check Node.js version (should be 18+)
+node --version
+
+# Check Flutter version (should be 3.10+)
+flutter --version
+
+# Check Flutter doctor for setup issues
+flutter doctor -v
+```
+
+### Test Backend API
+
+Once backend is running, test the API:
+
+```bash
+# Test admin panel
+curl http://localhost:8000/admin
+
+# Test API endpoint (should return 401 - auth required)
+curl http://localhost:8000/api/
+
+# Test login endpoint
+curl -X POST http://localhost:8000/api/auth/login/ \
+  -H "Content-Type: application/json" \
+  -d '{"phone_number":"+250123456789","password":"AnimalGuardian123"}'
+```
+
+### Test Mobile App
+
+```bash
+# List available devices
+flutter devices
+
+# Run on specific device
+flutter run -d <device-id>
+
+# Or run and let Flutter detect device
+flutter run
+```
+
+### Test Web Dashboard
+
+Once web dashboard is running:
+- Open browser to `http://localhost:3000`
+- Should see login page for admin dashboard
 
 ---
 

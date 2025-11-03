@@ -22,10 +22,17 @@ class AuthState {
     String? error,
     bool clearError = false,
   }) {
+    if (clearError) {
+      return AuthState(
+        user: user ?? this.user,
+        isLoading: isLoading ?? this.isLoading,
+        error: null,
+      );
+    }
     return AuthState(
       user: user ?? this.user,
       isLoading: isLoading ?? this.isLoading,
-      error: clearError ? null : (error ?? this.error),
+      error: error ?? this.error,
     );
   }
 }

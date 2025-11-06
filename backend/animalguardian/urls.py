@@ -9,9 +9,13 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('accounts.urls')),
-    path('api/', include('livestock.urls')),
-    path('api/', include('cases.urls')),
-    path('api/', include('notifications.urls')),
+    path('api/livestock/', include('livestock.urls')),
+    path('api/cases/', include('cases.urls')),
+    path('api/notifications/', include('notifications.urls')),
+    path('api/weather/', include('weather.urls')),
+    # Community and Marketplace URLs - temporarily disabled until migrations are applied
+    # path('api/community/', include('community.urls')),
+    # path('api/marketplace/', include('marketplace.urls')),
 ]
 
 # Serve media files in development

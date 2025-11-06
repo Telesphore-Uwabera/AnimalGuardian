@@ -7,4 +7,5 @@ router.register(r'', views.NotificationViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),
+    # Custom action will be available at /api/notifications/mark_all_read/
 ]

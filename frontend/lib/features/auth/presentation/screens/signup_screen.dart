@@ -39,14 +39,20 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     
     // Listen to auth state changes
     ref.listen(authProvider, (previous, next) {
-      if (next.error != null) {
+      if (next.error != null && previous?.error != next.error) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.error!),
             backgroundColor: Theme.of(context).colorScheme.error,
+            duration: const Duration(seconds: 4),
           ),
         );
-        ref.read(authProvider.notifier).clearError();
+        // Clear error after showing snackbar
+        Future.delayed(const Duration(seconds: 4), () {
+          if (mounted) {
+            ref.read(authProvider.notifier).clearError();
+          }
+        });
       }
     });
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { authAPI } from '../services/api';
 
 const LoginPage = ({ onLogin }) => {
   const [formData, setFormData] = useState({
@@ -13,31 +14,32 @@ const LoginPage = ({ onLogin }) => {
     setError('');
     setLoading(true);
 
-    // Demo login - replace with actual API call
-    setTimeout(() => {
-      if (formData.email === 'admin@animalguardian.rw' && formData.password === 'admin123') {
-        const userData = {
-          id: 1,
-          name: 'Dr. Admin',
-          email: formData.email,
-          role: 'admin',
-          avatar: null,
-        };
-        onLogin(userData, 'demo-token-123');
-      } else if (formData.email === 'vet@animalguardian.rw' && formData.password === 'vet123') {
-        const userData = {
-          id: 2,
-          name: 'Dr. Jane Smith',
-          email: formData.email,
-          role: 'veterinarian',
-          avatar: null,
-        };
-        onLogin(userData, 'demo-token-456');
-      } else {
-        setError('Invalid email or password');
+    try {
+      // Try email login first, fallback to phone if needed
+      let response;
+      try {
+        response = await authAPI.loginWithEmail(formData.email, formData.password);
+      } catch (emailError) {
+        // If email login fails, try as phone number
+        response = await authAPI.login(formData.email, formData.password);
       }
+
+      // Store tokens
+      localStorage.setItem('authToken', response.access);
+      localStorage.setItem('refreshToken', response.refresh);
+      localStorage.setItem('userData', JSON.stringify(response.user));
+
+      // Call onLogin callback with all tokens
+      onLogin(response.user, response.access, response.refresh);
+    } catch (err) {
+      const errorMessage = err.response?.data?.error || 
+                          err.response?.data?.detail || 
+                          err.message || 
+                          'Invalid email/phone or password';
+      setError(errorMessage);
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -148,15 +150,6 @@ const LoginPage = ({ onLogin }) => {
                 'Sign in'
               )}
             </button>
-          </div>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <p className="text-xs font-semibold text-blue-800 mb-2">Demo Credentials:</p>
-            <div className="text-xs text-blue-700 space-y-1">
-              <p><strong>Admin:</strong> admin@animalguardian.rw / admin123</p>
-              <p><strong>Vet:</strong> vet@animalguardian.rw / vet123</p>
-            </div>
           </div>
         </form>
 

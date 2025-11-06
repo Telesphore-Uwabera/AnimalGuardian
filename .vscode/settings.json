@@ -7,12 +7,16 @@
     "java.import.gradle.enabled": true,
     "java.import.gradle.java.home": "",
     "java.configuration.workspaceCacheLimit": 90,
+    "java.import.gradle.exclusions": [
+        "**/AnimalGuardianApp/**"
+    ],
     "files.exclude": {
         "**/.settings": true,
         "**/.project": true,
         "**/.classpath": true,
         "**/node_modules": true,
-        "**/*.iml": true
+        "**/*.iml": true,
+        "**/AnimalGuardianApp": true
     },
     "gradle.nestedProjects": false
 }

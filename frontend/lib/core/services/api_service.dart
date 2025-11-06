@@ -3,6 +3,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../constants/app_constants.dart';
 import '../models/user_model.dart';
+import '../models/case_model.dart';
+import '../models/livestock_model.dart';
+import '../models/community_model.dart';
+import '../models/marketplace_model.dart';
 
 class ApiService {
   static final ApiService _instance = ApiService._internal();
@@ -148,44 +152,125 @@ class ApiService {
   }
 
   // Livestock Methods
-  Future<List<dynamic>> getLivestock({int page = 1}) async {
+  Future<List<Livestock>> getLivestock({int page = 1}) async {
     try {
       final response = await _dio.get(
         '/livestock/',
         queryParameters: {'page': page},
       );
-      return response.data['results'] ?? [];
+      final results = response.data['results'] ?? response.data;
+      if (results is List) {
+        return results.map((item) => Livestock.fromMap(item)).toList();
+      }
+      return [];
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
-  Future<dynamic> createLivestock(Map<String, dynamic> data) async {
+  Future<Livestock> createLivestock(Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/livestock/', data: data);
-      return response.data;
+      return Livestock.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Livestock> getLivestockById(int id) async {
+    try {
+      final response = await _dio.get('/livestock/$id/');
+      return Livestock.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Livestock> updateLivestock(int id, Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.patch('/livestock/$id/', data: data);
+      return Livestock.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<void> deleteLivestock(int id) async {
+    try {
+      await _dio.delete('/livestock/$id/');
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<List<LivestockType>> getLivestockTypes() async {
+    try {
+      final response = await _dio.get('/livestock/types/');
+      final results = response.data['results'] ?? response.data;
+      if (results is List) {
+        return results.map((item) => LivestockType.fromMap(item)).toList();
+      }
+      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<List<Breed>> getBreeds({int? livestockTypeId}) async {
+    try {
+      final response = await _dio.get(
+        '/livestock/breeds/',
+        queryParameters: livestockTypeId != null ? {'livestock_type': livestockTypeId} : null,
+      );
+      final results = response.data['results'] ?? response.data;
+      if (results is List) {
+        return results.map((item) => Breed.fromMap(item)).toList();
+      }
+      return [];
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
   // Cases Methods
-  Future<List<dynamic>> getCases({int page = 1}) async {
+  Future<List<CaseReport>> getCases({int page = 1}) async {
     try {
       final response = await _dio.get(
         '/cases/reports/',
         queryParameters: {'page': page},
       );
-      return response.data['results'] ?? [];
+      final results = response.data['results'] ?? response.data;
+      if (results is List) {
+        return results.map((item) => CaseReport.fromMap(item)).toList();
+      }
+      return [];
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
-  Future<dynamic> createCase(Map<String, dynamic> data) async {
+  Future<CaseReport> createCase(Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/cases/reports/', data: data);
-      return response.data;
+      return CaseReport.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<CaseReport> getCaseById(int id) async {
+    try {
+      final response = await _dio.get('/cases/reports/$id/');
+      return CaseReport.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<CaseReport> updateCase(int id, Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.patch('/cases/reports/$id/', data: data);
+      return CaseReport.fromMap(response.data);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
@@ -218,6 +303,175 @@ class ApiService {
     await _storage.delete(key: AppConstants.accessTokenKey);
     await _storage.delete(key: AppConstants.refreshTokenKey);
     await _storage.delete(key: AppConstants.userDataKey);
+  }
+
+  // Dashboard Methods
+  Future<Map<String, dynamic>> getDashboardStats() async {
+    try {
+      final response = await _dio.get('/dashboard/stats/');
+      return response.data;
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  // Weather Methods
+  Future<Map<String, dynamic>> getWeather({String? location}) async {
+    try {
+      final response = await _dio.get(
+        '/weather/',
+        queryParameters: location != null ? {'location': location} : null,
+      );
+      return response.data;
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  // Community Methods
+  Future<List<Post>> getPosts({String? type, String? search, int? author, int page = 1}) async {
+    try {
+      final queryParams = <String, dynamic>{'page': page};
+      if (type != null) queryParams['type'] = type;
+      if (search != null) queryParams['search'] = search;
+      if (author != null) queryParams['author'] = author;
+
+      final response = await _dio.get(
+        '/community/posts/',
+        queryParameters: queryParams,
+      );
+      final results = response.data['results'] ?? response.data;
+      return (results as List).map((p) => Post.fromMap(p)).toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Post> createPost(Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.post('/community/posts/', data: data);
+      return Post.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Post> getPost(int id) async {
+    try {
+      final response = await _dio.get('/community/posts/$id/');
+      return Post.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> likePost(int postId) async {
+    try {
+      final response = await _dio.post('/community/posts/$postId/like/');
+      return response.data;
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<List<Comment>> getComments(int postId) async {
+    try {
+      final response = await _dio.get(
+        '/community/comments/',
+        queryParameters: {'post': postId},
+      );
+      final results = response.data['results'] ?? response.data;
+      return (results as List).map((c) => Comment.fromMap(c)).toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Comment> createComment(Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.post('/community/comments/', data: data);
+      return Comment.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> likeComment(int commentId) async {
+    try {
+      final response = await _dio.post('/community/comments/$commentId/like/');
+      return response.data;
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  // Marketplace Methods
+  Future<List<ProductCategory>> getProductCategories() async {
+    try {
+      final response = await _dio.get('/marketplace/categories/');
+      final results = response.data['results'] ?? response.data;
+      return (results as List).map((c) => ProductCategory.fromMap(c)).toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<List<Product>> getProducts({
+    String? status,
+    int? category,
+    String? search,
+    int? seller,
+    String? district,
+    double? minPrice,
+    double? maxPrice,
+    int page = 1,
+  }) async {
+    try {
+      final queryParams = <String, dynamic>{'page': page};
+      if (status != null) queryParams['status'] = status;
+      if (category != null) queryParams['category'] = category;
+      if (search != null) queryParams['search'] = search;
+      if (seller != null) queryParams['seller'] = seller;
+      if (district != null) queryParams['district'] = district;
+      if (minPrice != null) queryParams['min_price'] = minPrice;
+      if (maxPrice != null) queryParams['max_price'] = maxPrice;
+
+      final response = await _dio.get(
+        '/marketplace/products/',
+        queryParameters: queryParams,
+      );
+      final results = response.data['results'] ?? response.data;
+      return (results as List).map((p) => Product.fromMap(p)).toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Product> createProduct(Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.post('/marketplace/products/', data: data);
+      return Product.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Product> getProduct(int id) async {
+    try {
+      final response = await _dio.get('/marketplace/products/$id/');
+      return Product.fromMap(response.data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> viewProduct(int productId) async {
+    try {
+      final response = await _dio.post('/marketplace/products/$productId/view/');
+      return response.data;
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
   }
 }
 

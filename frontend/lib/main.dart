@@ -6,8 +6,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'core/routing/app_router.dart';
 import 'core/constants/app_constants.dart';
+import 'core/services/api_service.dart';
 
 void main() {
+  // Initialize API service
+  ApiService().initialize();
+  
   runApp(
     const ProviderScope(
       child: AnimalGuardianApp(),

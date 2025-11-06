@@ -1,335 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import '../../providers/community_provider.dart';
+import '../../../../core/models/community_model.dart';
+import 'create_post_screen.dart';
 
 class CommunityScreen extends ConsumerWidget {
   const CommunityScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final communityState = ref.watch(communityProvider);
+    final communityNotifier = ref.read(communityProvider.notifier);
+
+    // Listen to errors
+    ref.listen(communityProvider, (previous, next) {
+      if (next.error != null && previous?.error != next.error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.error!),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    });
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Community'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.chat),
+            icon: const Icon(Icons.search),
             onPressed: () {
-              // TODO: Navigate to community chat
+              // TODO: Implement search
             },
           ),
         ],
       ),
-      body: DefaultTabController(
-        length: 3,
-        child: Column(
-          children: [
-            const TabBar(
-              tabs: [
-                Tab(text: 'Posts'),
-                Tab(text: 'Videos'),
-                Tab(text: 'Chat'),
-              ],
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  // Posts Tab
-                  GridView.builder(
-                    padding: const EdgeInsets.all(16.0),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.75,
+      body: RefreshIndicator(
+        onRefresh: () => communityNotifier.loadPosts(refresh: true),
+        child: communityState.isLoading && communityState.posts.isEmpty
+            ? const Center(child: CircularProgressIndicator())
+            : communityState.posts.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.forum, size: 64, color: Colors.grey[400]),
+                        const SizedBox(height: 16),
+                        Text(
+                          'No posts yet',
+                          style: TextStyle(color: Colors.grey[600], fontSize: 18),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Be the first to share!',
+                          style: TextStyle(color: Colors.grey[500]),
+                        ),
+                      ],
                     ),
-                    itemCount: 4,
-                    itemBuilder: (context, index) {
-                      final posts = [
-                        {
-                          'title': 'Crop Rotation Techniques',
-                          'subtitle': 'Join the discussion on best practices for crop rotation to enhance soil fertility',
-                          'image': '🌾',
-                        },
-                        {
-                          'title': 'Pest Control Meetup',
-                          'subtitle': 'Meet local experts and discuss organic pest control methods this Saturday',
-                          'image': '🚜',
-                        },
-                        {
-                          'title': 'Organic Vegetables',
-                          'subtitle': 'Fresh harvest tips and organic growing techniques for better yield',
-                          'image': '🥬',
-                        },
-                        {
-                          'title': 'Farming Innovation',
-                          'subtitle': 'Latest farming technology and sustainable agriculture practices',
-                          'image': '🌱',
-                        },
-                      ];
-                      
-                      return Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Image Area
-                            Expanded(
-                              flex: 3,
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Colors.green[200]!,
-                                      Colors.green[400]!,
-                                    ],
-                                  ),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    posts[index]['image']!,
-                                    style: const TextStyle(fontSize: 48),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            // Content Area
-                            Expanded(
-                              flex: 2,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      posts[index]['title']!,
-                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: Theme.of(context).colorScheme.primary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Expanded(
-                                      child: Text(
-                                        posts[index]['subtitle']!,
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                          color: Colors.grey[600],
-                                        ),
-                                        maxLines: 3,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                  // Videos Tab
-                  ListView.builder(
+                  )
+                : ListView.builder(
                     padding: const EdgeInsets.all(16.0),
-                    itemCount: 3,
+                    itemCount: communityState.posts.length,
                     itemBuilder: (context, index) {
-                      final videos = [
-                        {
-                          'title': 'Modern Rice Farming',
-                          'description': 'Learn modern techniques for rice cultivation and harvesting',
-                          'duration': '12:45',
-                          'views': '2.5K views',
-                        },
-                        {
-                          'title': 'Organic Pest Control',
-                          'description': 'Natural methods to protect your crops from pests',
-                          'duration': '8:32',
-                          'views': '1.8K views',
-                        },
-                        {
-                          'title': 'Soil Preparation Tips',
-                          'description': 'Essential steps for preparing soil for planting season',
-                          'duration': '15:20',
-                          'views': '3.2K views',
-                        },
-                      ];
-                      
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Row(
-                            children: [
-                              // Video Thumbnail
-                              Container(
-                                width: 100,
-                                height: 70,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[300],
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Stack(
-                                  children: [
-                                    Center(
-                                      child: Icon(
-                                        Icons.agriculture,
-                                        size: 30,
-                                        color: Colors.grey[600],
-                                      ),
-                                    ),
-                                    const Center(
-                                      child: Icon(
-                                        Icons.play_circle_filled,
-                                        size: 40,
-                                        color: Colors.red,
-                                      ),
-                                    ),
-                                    Positioned(
-                                      bottom: 4,
-                                      right: 4,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withOpacity(0.7),
-                                          borderRadius: BorderRadius.circular(2),
-                                        ),
-                                        child: Text(
-                                          videos[index]['duration']!,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              
-                              // Video Info
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      videos[index]['title']!,
-                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      videos[index]['description']!,
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: Colors.grey[600],
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      videos[index]['views']!,
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: Colors.grey[500],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
+                      final post = communityState.posts[index];
+                      return _PostCard(post: post, ref: ref);
                     },
                   ),
-                  // Chat Tab
-                  ListView.builder(
-                    padding: const EdgeInsets.all(16.0),
-                    itemCount: 6,
-                    itemBuilder: (context, index) {
-                      final chats = [
-                        {'name': 'Latur Kisan Vibhag', 'message': 'Please, Upload your document...', 'time': '21/11/21'},
-                        {'name': 'Ner Kisan Vibhag', 'message': 'Photo', 'time': '21/11/21'},
-                        {'name': 'Latur Kisan Vibhag', 'message': 'Please, Upload your document...', 'time': '21/11/21'},
-                        {'name': 'Ner Kisan Vibhag', 'message': 'Photo', 'time': '21/11/21'},
-                        {'name': 'Latur Kisan Vibhag', 'message': 'Please, Upload your document...', 'time': '21/11/21'},
-                        {'name': 'Ner Kisan Vibhag', 'message': 'Photo', 'time': '21/11/21'},
-                      ];
-                      
-                      return ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: index % 2 == 0 ? Colors.green[200] : Colors.orange[200],
-                          child: Icon(
-                            index % 2 == 0 ? Icons.agriculture : Icons.person,
-                            color: index % 2 == 0 ? Colors.green[700] : Colors.orange[700],
-                          ),
-                        ),
-                        title: Text(
-                          chats[index]['name']!,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        subtitle: Row(
-                          children: [
-                            if (chats[index]['message'] == 'Photo') 
-                              Icon(Icons.photo, size: 16, color: Colors.green[600])
-                            else
-                              Icon(Icons.check_circle, size: 16, color: Colors.green[600]),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                chats[index]['message']!,
-                                style: TextStyle(color: Colors.grey[600]),
-                              ),
-                            ),
-                          ],
-                        ),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              chats[index]['time']!,
-                              style: TextStyle(
-                                color: Colors.grey[500],
-                                fontSize: 12,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              width: 20,
-                              height: 20,
-                              decoration: const BoxDecoration(
-                                color: Colors.green,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Center(
-                                child: Icon(
-                                  Icons.chevron_right,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        onTap: () {
-                          // TODO: Navigate to chat
-                        },
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // TODO: Create new post
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const CreatePostScreen(),
+            ),
+          );
         },
         child: const Icon(Icons.add),
       ),
@@ -337,50 +83,155 @@ class CommunityScreen extends ConsumerWidget {
   }
 }
 
-// Placeholder screens for community features
-class CommunityChatScreen extends ConsumerWidget {
-  const CommunityChatScreen({super.key});
+class _PostCard extends ConsumerWidget {
+  final Post post;
+
+  const _PostCard({required this.post, required this.ref});
+
+  final WidgetRef ref;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Community Chat'),
-      ),
-      body: const Center(
-        child: Text('Community Chat Screen - Coming Soon'),
-      ),
-    );
-  }
-}
+    final communityNotifier = ref.read(communityProvider.notifier);
 
-class CommunityPostScreen extends ConsumerWidget {
-  const CommunityPostScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Post'),
-      ),
-      body: const Center(
-        child: Text('Create Post Screen - Coming Soon'),
-      ),
-    );
-  }
-}
-
-class CommunityVideoScreen extends ConsumerWidget {
-  const CommunityVideoScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Community Videos'),
-      ),
-      body: const Center(
-        child: Text('Community Videos Screen - Coming Soon'),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Author Info
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                  child: Text(
+                    post.authorName.isNotEmpty ? post.authorName[0].toUpperCase() : 'U',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        post.authorName,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        DateFormat('MMM dd, yyyy • HH:mm').format(post.createdAt),
+                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                if (post.isPinned)
+                  Icon(Icons.push_pin, size: 16, color: Colors.orange),
+                Chip(
+                  label: Text(post.postType.name),
+                  labelStyle: const TextStyle(fontSize: 10),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            
+            // Title
+            Text(
+              post.title,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            
+            // Content
+            Text(
+              post.content,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            
+            // Images
+            if (post.images.isNotEmpty)
+              SizedBox(
+                height: 200,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: post.images.length,
+                  itemBuilder: (context, index) {
+                    return Container(
+                      width: 200,
+                      margin: const EdgeInsets.only(right: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          post.images[index],
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Center(child: Icon(Icons.broken_image));
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            
+            // Tags
+            if (post.tags.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: post.tags.map((tag) {
+                  return Chip(
+                    label: Text('#$tag'),
+                    labelStyle: const TextStyle(fontSize: 12),
+                    backgroundColor: Colors.grey[200],
+                  );
+                }).toList(),
+              ),
+            ],
+            
+            const Divider(height: 24),
+            
+            // Actions
+            Row(
+              children: [
+                IconButton(
+                  icon: Icon(
+                    post.isLiked ? Icons.favorite : Icons.favorite_border,
+                    color: post.isLiked ? Colors.red : Colors.grey,
+                  ),
+                  onPressed: () => communityNotifier.likePost(post.id),
+                ),
+                Text('${post.likesCount}'),
+                const SizedBox(width: 16),
+                IconButton(
+                  icon: const Icon(Icons.comment),
+                  onPressed: () {
+                    // TODO: Navigate to post detail with comments
+                  },
+                ),
+                Text('${post.commentsCount}'),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.visibility),
+                  onPressed: () {},
+                ),
+                Text('${post.viewsCount}'),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

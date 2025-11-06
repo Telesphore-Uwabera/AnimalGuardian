@@ -33,19 +33,16 @@ THIRD_PARTY_APPS = [
     'rest_framework_simplejwt',
     'corsheaders',
     'drf_spectacular',
-    'allauth',
-    'allauth.account',
-    'allauth.socialaccount',
 ]
 
 LOCAL_APPS = [
     'accounts',
-    'farmers',
     'livestock',
     'cases',
     'notifications',
-    'ussd',
-    'analytics',
+    'weather',
+    'community',
+    'marketplace',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -150,12 +147,29 @@ SIMPLE_JWT = {
 
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:8081",  # React Native Metro
+    "http://localhost:3000",      # React web dashboard
+    "http://127.0.0.1:3000",     # React web dashboard
+    "http://localhost:8081",      # React Native Metro (legacy)
+    "http://10.0.2.2:8000",      # Android emulator
+    "http://localhost:8000",      # Local development
 ]
 
+# Allow all origins for mobile development (Flutter)
+CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
+
+# Allow specific headers for mobile apps
+CORS_ALLOW_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+]
 
 # API Documentation
 SPECTACULAR_SETTINGS = {

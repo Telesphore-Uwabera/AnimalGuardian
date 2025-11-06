@@ -10,12 +10,7 @@ class CaseReportViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
-        user = self.request.user
-        # Admin and veterinarians can see all cases
-        if user.user_type in ['admin', 'veterinarian']:
-            return CaseReport.objects.all()
-        # Farmers can only see their own cases
-        return CaseReport.objects.filter(reporter=user)
+        return CaseReport.objects.filter(reporter=self.request.user)
 
 class DiseaseViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet for Diseases."""

@@ -7,7 +7,11 @@ import '../../features/auth/presentation/screens/signup_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/livestock/presentation/screens/livestock_screen.dart';
+import '../../features/livestock/presentation/screens/add_livestock_screen.dart';
+import '../../features/livestock/presentation/screens/livestock_detail_screen.dart';
 import '../../features/cases/presentation/screens/cases_screen.dart';
+import '../../features/cases/presentation/screens/report_case_screen.dart';
+import '../../features/cases/presentation/screens/case_detail_screen.dart';
 import '../../features/community/presentation/screens/community_screen.dart';
 import '../../features/market/presentation/screens/market_screen.dart';
 import '../../features/weather/presentation/screens/weather_screen.dart';
@@ -104,7 +108,45 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: 'cases',
                 builder: (context, state) => const CasesScreen(),
                 routes: [
-                  // Report case and case detail routes will be handled within CasesScreen
+                  GoRoute(
+                    path: 'report',
+                    name: 'report-case',
+                    builder: (context, state) => const ReportCaseScreen(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    name: 'case-detail',
+                    builder: (context, state) {
+                      final id = int.parse(state.pathParameters['id']!);
+                      return CaseDetailScreen(caseId: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          
+          // Livestock Branch
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/livestock',
+                name: 'livestock',
+                builder: (context, state) => const LivestockScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    name: 'add-livestock',
+                    builder: (context, state) => const AddLivestockScreen(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    name: 'livestock-detail',
+                    builder: (context, state) {
+                      final id = int.parse(state.pathParameters['id']!);
+                      return LivestockDetailScreen(livestockId: id);
+                    },
+                  ),
                 ],
               ),
             ],

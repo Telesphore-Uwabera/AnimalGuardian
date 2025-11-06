@@ -1,21 +1,16 @@
 from rest_framework import generics, viewsets, status
 from rest_framework.response import Response
-from rest_framework.decorators import action, api_view
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import authenticate
-from django.db.models import Count, Q
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenRefreshView
 from .models import User, VeterinarianProfile, FarmerProfile
 from .serializers import UserSerializer, VeterinarianProfileSerializer, FarmerProfileSerializer
-from cases.models import CaseReport
-from livestock.models import Livestock
 
 class RegisterView(generics.CreateAPIView):
     """Register a new user."""
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_classes = []  # Allow unauthenticated access
     
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -28,12 +23,10 @@ class RegisterView(generics.CreateAPIView):
 
 class LoginView(generics.GenericAPIView):
     """Login user with phone number, email, or username and password."""
-    permission_classes = []  # Allow unauthenticated access
     
     def post(self, request):
         phone_number = request.data.get('phone_number')
         email = request.data.get('email')
-        username = request.data.get('username')
         password = request.data.get('password')
         
         if not password:
@@ -41,27 +34,16 @@ class LoginView(generics.GenericAPIView):
                 'error': 'Password is required.'
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        # Try to authenticate with phone_number, email, or username
+        # Try to authenticate with phone number first, then email
         user = None
-        
         if phone_number:
             user = authenticate(username=phone_number, password=password)
         elif email:
-            # Try to find user by email and authenticate with phone_number
             try:
                 user_obj = User.objects.get(email=email)
                 user = authenticate(username=user_obj.phone_number, password=password)
             except User.DoesNotExist:
-                # User with this email doesn't exist
-                return Response({
-                    'error': 'Invalid credentials.'
-                }, status=status.HTTP_401_UNAUTHORIZED)
-        elif username:
-            user = authenticate(username=username, password=password)
-        else:
-            return Response({
-                'error': 'Phone number, email, or username is required.'
-            }, status=status.HTTP_400_BAD_REQUEST)
+                pass
         
         if user:
             refresh = RefreshToken.for_user(user)
@@ -77,7 +59,6 @@ class LoginView(generics.GenericAPIView):
 
 class VerifyOTPView(generics.GenericAPIView):
     """Verify OTP for phone number."""
-    permission_classes = []  # Allow unauthenticated access
     
     def post(self, request):
         phone_number = request.data.get('phone_number')
@@ -100,10 +81,6 @@ class VerifyOTPView(generics.GenericAPIView):
             return Response({
                 'error': 'Invalid OTP code.'
             }, status=status.HTTP_400_BAD_REQUEST)
-
-class RefreshTokenView(TokenRefreshView):
-    """Refresh JWT access token."""
-    pass
 
 class UserViewSet(viewsets.ModelViewSet):
     """ViewSet for User model."""
@@ -152,60 +129,3 @@ class VeterinarianViewSet(viewsets.ModelViewSet):
             return Response({
                 'error': 'Veterinarian profile not found.'
             }, status=status.HTTP_404_NOT_FOUND)
-
-@api_view(['GET'])
-def dashboard_stats(request):
-    """Get dashboard statistics for the current user."""
-    if not request.user.is_authenticated:
-        return Response({'error': 'Authentication required'}, status=status.HTTP_401_UNAUTHORIZED)
-    
-    user = request.user
-    
-    # For admin/vet users, show all cases; for farmers, show only their cases
-    if user.user_type in ['admin', 'veterinarian']:
-        all_cases = CaseReport.objects.all()
-        all_livestock = Livestock.objects.all()
-    else:
-        all_cases = CaseReport.objects.filter(reporter=user)
-        all_livestock = Livestock.objects.filter(owner=user)
-    
-    # Get case statistics
-    total_cases = all_cases.count()
-    pending_cases = all_cases.filter(status='pending').count()
-    resolved_cases = all_cases.filter(status='resolved').count()
-    active_cases = all_cases.exclude(status__in=['resolved', 'closed']).count()
-    
-    # Get livestock statistics
-    total_livestock = all_livestock.count()
-    healthy_livestock = all_livestock.filter(status='healthy').count()
-    sick_livestock = all_livestock.filter(status='sick').count()
-    
-    # Get user statistics
-    total_farmers = User.objects.filter(user_type='farmer').count()
-    total_veterinarians = User.objects.filter(user_type='veterinarian').count()
-    
-    # Get recent cases (last 5)
-    recent_cases = all_cases.order_by('-reported_at')[:5]
-    from cases.serializers import CaseReportSerializer
-    recent_cases_data = CaseReportSerializer(recent_cases, many=True).data
-    
-    # Get statistics based on user role
-    stats = {
-        'total_cases': total_cases,
-        'pending_cases': pending_cases,
-        'resolved_cases': resolved_cases,
-        'active_cases': active_cases,
-        'total_livestock': total_livestock,
-        'healthy_livestock': healthy_livestock,
-        'sick_livestock': sick_livestock,
-        'total_farmers': total_farmers,
-        'total_veterinarians': total_veterinarians,
-        'active_veterinarians': total_veterinarians,  # TODO: Calculate active vets
-        'new_farmers_this_week': 0,  # TODO: Calculate new farmers this week
-        'vaccinations_due': 0,  # TODO: Calculate vaccinations due
-        'average_response_time': '0 hours',  # TODO: Calculate average response time
-        'resolution_rate': f'{round((resolved_cases / total_cases * 100) if total_cases > 0 else 0)}%',
-        'recent_cases': recent_cases_data,
-    }
-    
-    return Response(stats)

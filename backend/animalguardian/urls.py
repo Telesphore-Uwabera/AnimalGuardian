@@ -12,6 +12,11 @@ urlpatterns = [
     path('api/livestock/', include('livestock.urls')),
     path('api/cases/', include('cases.urls')),
     path('api/', include('notifications.urls')),
+    path('api/dashboard/', include('dashboard.urls')),
+    path('api/weather/', include('weather.urls')),
+    path('api/community/', include('community.urls')),
+    path('api/marketplace/', include('marketplace.urls')),
+    path('api/files/', include('files.urls')),
 ]
 
 # Serve media files in development

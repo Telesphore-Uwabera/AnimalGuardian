@@ -1,6 +1,5 @@
 import axios from 'axios';
 
-// Create axios instance with base configuration
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL || '/api',
   headers: {
@@ -22,13 +21,12 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor to handle errors and token refresh
+// Response interceptor for token refresh
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    // If 401 and not already retried, try to refresh token
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -44,11 +42,9 @@ api.interceptors.response.use(
           return api(originalRequest);
         }
       } catch (refreshError) {
-        // Refresh failed, logout user
         localStorage.removeItem('authToken');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('userData');
-        // Only redirect if not already on login page
         if (window.location.pathname !== '/login') {
           window.location.href = '/login';
         }
@@ -56,7 +52,6 @@ api.interceptors.response.use(
       }
     }
 
-    // If 401 and no refresh token, redirect to login
     if (error.response?.status === 401 && !localStorage.getItem('refreshToken')) {
       localStorage.removeItem('authToken');
       localStorage.removeItem('userData');
@@ -69,7 +64,7 @@ api.interceptors.response.use(
   }
 );
 
-// Authentication API
+// Auth API
 export const authAPI = {
   login: async (phoneNumber, password) => {
     const response = await api.post('/auth/login/', {
@@ -80,7 +75,6 @@ export const authAPI = {
   },
 
   loginWithEmail: async (email, password) => {
-    // Backend now supports email login
     const response = await api.post('/auth/login/', {
       email: email,
       password: password,
@@ -106,12 +100,6 @@ export const authAPI = {
       refresh: refreshToken,
     });
     return response.data;
-  },
-
-  logout: () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('userData');
   },
 };
 
@@ -147,11 +135,6 @@ export const casesAPI = {
 
   delete: async (id) => {
     const response = await api.delete(`/cases/reports/${id}/`);
-    return response.data;
-  },
-
-  getDiseases: async () => {
-    const response = await api.get('/cases/diseases/');
     return response.data;
   },
 };
@@ -190,20 +173,6 @@ export const livestockAPI = {
 
   getBreeds: async (params = {}) => {
     const response = await api.get('/livestock/breeds/', { params });
-    return response.data;
-  },
-
-  getHealthRecords: async (livestockId) => {
-    const response = await api.get('/livestock/health-records/', {
-      params: { livestock: livestockId },
-    });
-    return response.data;
-  },
-
-  getVaccinations: async (livestockId) => {
-    const response = await api.get('/livestock/vaccinations/', {
-      params: { livestock: livestockId },
-    });
     return response.data;
   },
 };
@@ -273,10 +242,54 @@ export const notificationsAPI = {
 
 // Weather API
 export const weatherAPI = {
-  getCurrent: async (location) => {
-    const response = await api.get('/weather/', {
-      params: { location },
-    });
+  getCurrent: async () => {
+    const response = await api.get('/weather/');
+    return response.data;
+  },
+};
+
+// Community API
+export const communityAPI = {
+  getPosts: async (params = {}) => {
+    const response = await api.get('/community/posts/', { params });
+    return response.data;
+  },
+
+  createPost: async (postData) => {
+    const response = await api.post('/community/posts/', postData);
+    return response.data;
+  },
+
+  likePost: async (postId) => {
+    const response = await api.post(`/community/posts/${postId}/like/`);
+    return response.data;
+  },
+
+  getComments: async (params = {}) => {
+    const response = await api.get('/community/comments/', { params });
+    return response.data;
+  },
+
+  createComment: async (commentData) => {
+    const response = await api.post('/community/comments/', commentData);
+    return response.data;
+  },
+};
+
+// Marketplace API
+export const marketplaceAPI = {
+  getProducts: async (params = {}) => {
+    const response = await api.get('/marketplace/products/', { params });
+    return response.data;
+  },
+
+  createProduct: async (productData) => {
+    const response = await api.post('/marketplace/products/', productData);
+    return response.data;
+  },
+
+  getCategories: async () => {
+    const response = await api.get('/marketplace/categories/');
     return response.data;
   },
 };

@@ -12,19 +12,6 @@ class LivestockScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final livestockState = ref.watch(livestockProvider);
-    final livestockNotifier = ref.read(livestockProvider.notifier);
-
-    // Listen to errors
-    ref.listen(livestockProvider, (previous, next) {
-      if (next.error != null && previous?.error != next.error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.error!),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    });
 
     return Scaffold(
       appBar: AppBar(
@@ -32,129 +19,108 @@ class LivestockScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => livestockNotifier.loadLivestock(refresh: true),
-          ),
-          IconButton(
-            icon: const Icon(Icons.search),
             onPressed: () {
-              // TODO: Implement search
+              ref.read(livestockProvider.notifier).loadLivestock(refresh: true);
             },
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () => livestockNotifier.loadLivestock(refresh: true),
-        child: livestockState.isLoading && livestockState.livestock.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : livestockState.livestock.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.pets, size: 64, color: Colors.grey[400]),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No livestock registered yet',
-                          style: TextStyle(color: Colors.grey[600]),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Tap + to add your first animal',
-                          style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16.0),
-                    itemCount: livestockState.livestock.length + (livestockState.hasMore ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == livestockState.livestock.length) {
-                        // Load more indicator
-                        if (livestockState.hasMore) {
-                          livestockNotifier.loadMore();
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: CircularProgressIndicator(),
-                            ),
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      }
-
-                      final animal = livestockState.livestock[index];
-                      
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: _getStatusColor(animal.status).withOpacity(0.2),
-                            child: Icon(
-                              Icons.pets,
-                              color: _getStatusColor(animal.status),
-                            ),
-                          ),
-                          title: Text(animal.displayName),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${animal.livestockType?.name ?? "Unknown"}${animal.breed != null ? " • ${animal.breed!.name}" : ""}',
-                                style: const TextStyle(fontWeight: FontWeight.w500),
-                              ),
-                              if (animal.ageMonths != null)
-                                Text(
-                                  'Age: ${animal.ageMonths! ~/ 12} years ${animal.ageMonths! % 12} months',
-                                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                                ),
-                              if (animal.weightKg != null)
-                                Text(
-                                  'Weight: ${animal.weightKg!.toStringAsFixed(1)} kg',
-                                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                                ),
-                              const SizedBox(height: 4),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _getStatusColor(animal.status),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  animal.status.name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => LivestockDetailScreen(
-                                  livestockId: animal.id,
-                                ),
+      body: livestockState.isLoading && livestockState.livestock.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : livestockState.error != null && livestockState.livestock.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('Error: ${livestockState.error}'),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                          ref.read(livestockProvider.notifier).loadLivestock(refresh: true);
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                )
+              : livestockState.livestock.isEmpty
+                  ? const Center(
+                      child: Text('No livestock registered yet.\nTap + to add livestock.'),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: () async {
+                        await ref.read(livestockProvider.notifier).loadLivestock(refresh: true);
+                      },
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(16.0),
+                        itemCount: livestockState.livestock.length + (livestockState.hasMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index >= livestockState.livestock.length) {
+                            // Load more indicator
+                            ref.read(livestockProvider.notifier).loadMore();
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: CircularProgressIndicator(),
                               ),
                             );
-                          },
-                        ),
-                      );
-                    },
-                  ),
-      ),
+                          }
+
+                          final livestock = livestockState.livestock[index];
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: _getStatusColor(livestock.status).withOpacity(0.2),
+                                child: Icon(
+                                  Icons.pets,
+                                  color: _getStatusColor(livestock.status),
+                                ),
+                              ),
+                              title: Text(livestock.displayName),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${livestock.livestockType?.name ?? "Unknown"}${livestock.breed != null ? " • ${livestock.breed!.name}" : ""}',
+                                  ),
+                                  if (livestock.ageMonths != null)
+                                    Text(
+                                      'Age: ${livestock.ageMonths! ~/ 12} years ${livestock.ageMonths! % 12} months',
+                                    ),
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _getStatusColor(livestock.status),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      livestock.status.name.toUpperCase(),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                context.push('/livestock/${livestock.id}');
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const AddLivestockScreen(),
-            ),
-          );
+          context.push('/livestock/add');
         },
         child: const Icon(Icons.add),
       ),
@@ -179,61 +145,3 @@ class LivestockScreen extends ConsumerWidget {
   }
 }
 
-// Placeholder screens for livestock features
-class AddLivestockScreen extends ConsumerWidget {
-  const AddLivestockScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Livestock'),
-      ),
-      body: const Center(
-        child: Text('Add Livestock Screen - Coming Soon'),
-      ),
-    );
-  }
-}
-
-class LivestockDetailScreen extends ConsumerWidget {
-  const LivestockDetailScreen({
-    super.key,
-    required this.livestockId,
-  });
-
-  final String livestockId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Livestock Details'),
-      ),
-      body: Center(
-        child: Text('Livestock Detail Screen - ID: $livestockId'),
-      ),
-    );
-  }
-}
-
-class HealthRecordScreen extends ConsumerWidget {
-  const HealthRecordScreen({
-    super.key,
-    required this.livestockId,
-  });
-
-  final String livestockId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Health Records'),
-      ),
-      body: Center(
-        child: Text('Health Records Screen - Livestock ID: $livestockId'),
-      ),
-    );
-  }
-}

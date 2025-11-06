@@ -4,10 +4,7 @@ class AppConstants {
   static const String appDescription = 'Digital Livestock Support System for Smallholder Farmers';
   
   // API Constants
-  // Use 10.0.2.2 for Android emulator, localhost for iOS simulator, or your IP for physical device
-  static const String baseUrl = 'http://10.0.2.2:8000/api'; // Android emulator
-  // static const String baseUrl = 'http://localhost:8000/api'; // iOS simulator
-  // static const String baseUrl = 'http://YOUR_COMPUTER_IP:8000/api'; // Physical device
+  static const String baseUrl = 'http://localhost:8000/api'; // Update with your backend URL
   static const String apiVersion = 'v1';
   
   // Authentication

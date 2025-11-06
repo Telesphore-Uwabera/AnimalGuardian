@@ -34,41 +34,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         context.go('/home');
       }
       
-      if (next.error != null && previous?.error != next.error) {
+      if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.error!),
             backgroundColor: Theme.of(context).colorScheme.error,
-            duration: const Duration(seconds: 4),
           ),
         );
-        // Clear error after showing snackbar
-        Future.delayed(const Duration(seconds: 4), () {
-          if (mounted) {
-            ref.read(authProvider.notifier).clearError();
-          }
-        });
+        ref.read(authProvider.notifier).clearError();
       }
     });
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                 // Logo and Title
                 Icon(
                   Icons.pets,
@@ -173,13 +159,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ],
                 ),
-                ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
+              ],
+            ),
+          ),
         ),
       ),
     );

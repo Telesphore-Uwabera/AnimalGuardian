@@ -12,19 +12,6 @@ class CasesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final casesState = ref.watch(casesProvider);
-    final casesNotifier = ref.read(casesProvider.notifier);
-
-    // Listen to errors
-    ref.listen(casesProvider, (previous, next) {
-      if (next.error != null && previous?.error != next.error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.error!),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    });
 
     return Scaffold(
       appBar: AppBar(
@@ -32,153 +19,128 @@ class CasesScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => casesNotifier.loadCases(refresh: true),
-          ),
-          IconButton(
-            icon: const Icon(Icons.filter_list),
             onPressed: () {
-              // TODO: Implement filter
+              ref.read(casesProvider.notifier).loadCases(refresh: true);
             },
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () => casesNotifier.loadCases(refresh: true),
-        child: casesState.isLoading && casesState.cases.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : casesState.cases.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.inbox, size: 64, color: Colors.grey[400]),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No cases reported yet',
-                          style: TextStyle(color: Colors.grey[600]),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Tap + to report a new case',
-                          style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16.0),
-                    itemCount: casesState.cases.length + (casesState.hasMore ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == casesState.cases.length) {
-                        // Load more indicator
-                        if (casesState.hasMore) {
-                          casesNotifier.loadMore();
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: CircularProgressIndicator(),
-                            ),
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      }
-
-                      final caseReport = casesState.cases[index];
-                      
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: _getStatusColor(caseReport.status).withOpacity(0.2),
-                            child: Icon(
-                              Icons.report_problem,
-                              color: _getStatusColor(caseReport.status),
-                            ),
-                          ),
-                          title: Text('Case ${caseReport.caseId}'),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                caseReport.livestockName ?? 'Livestock #${caseReport.livestockId}',
-                                style: const TextStyle(fontWeight: FontWeight.w500),
+      body: casesState.isLoading && casesState.cases.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : casesState.error != null && casesState.cases.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('Error: ${casesState.error}'),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                          ref.read(casesProvider.notifier).loadCases(refresh: true);
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                )
+              : casesState.cases.isEmpty
+                  ? const Center(
+                      child: Text('No cases reported yet.\nTap + to report a case.'),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: () async {
+                        await ref.read(casesProvider.notifier).loadCases(refresh: true);
+                      },
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(16.0),
+                        itemCount: casesState.cases.length + (casesState.hasMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index >= casesState.cases.length) {
+                            // Load more indicator
+                            ref.read(casesProvider.notifier).loadMore();
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: CircularProgressIndicator(),
                               ),
-                              if (caseReport.symptomsObserved.isNotEmpty)
-                                Text(
-                                  caseReport.symptomsObserved.length > 50
-                                      ? '${caseReport.symptomsObserved.substring(0, 50)}...'
-                                      : caseReport.symptomsObserved,
-                                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                            );
+                          }
+
+                          final caseReport = casesState.cases[index];
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: _getStatusColor(caseReport.status).withOpacity(0.2),
+                                child: Icon(
+                                  Icons.report_problem,
+                                  color: _getStatusColor(caseReport.status),
                                 ),
-                              const SizedBox(height: 4),
-                              Row(
+                              ),
+                              title: Text('Case ${caseReport.caseId}'),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: _getStatusColor(caseReport.status),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      caseReport.status.name,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                      ),
-                                    ),
+                                  Text(
+                                    caseReport.livestockName ?? 'Livestock #${caseReport.livestockId}',
+                                    style: const TextStyle(fontWeight: FontWeight.w500),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: _getPriorityColor(caseReport.urgency),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      caseReport.urgency.name,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: _getStatusColor(caseReport.status),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text(
+                                          caseReport.status.name.toUpperCase(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: _getPriorityColor(caseReport.urgency),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text(
+                                          caseReport.urgency.name.toUpperCase(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _formatDate(caseReport.reportedAt),
-                                style: TextStyle(color: Colors.grey[500], fontSize: 11),
-                              ),
-                            ],
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => CaseDetailScreen(
-                                  caseId: caseReport.id,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  ),
-      ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                context.push('/cases/${caseReport.id}');
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const ReportCaseScreen(),
-            ),
-          );
+          context.push('/cases/report');
         },
         child: const Icon(Icons.add),
       ),
@@ -214,81 +176,5 @@ class CasesScreen extends ConsumerWidget {
         return Colors.purple;
     }
   }
-
-  String _formatDate(DateTime date) {
-    final now = DateTime.now();
-    final difference = now.difference(date);
-
-    if (difference.inDays == 0) {
-      if (difference.inHours == 0) {
-        return '${difference.inMinutes} minutes ago';
-      }
-      return '${difference.inHours} hours ago';
-    } else if (difference.inDays == 1) {
-      return 'Yesterday';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
-    } else {
-      return '${date.day}/${date.month}/${date.year}';
-    }
-  }
 }
 
-// Placeholder screens for case features
-class ReportCaseScreen extends ConsumerWidget {
-  const ReportCaseScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Report Case'),
-      ),
-      body: const Center(
-        child: Text('Report Case Screen - Coming Soon'),
-      ),
-    );
-  }
-}
-
-class CaseDetailScreen extends ConsumerWidget {
-  const CaseDetailScreen({
-    super.key,
-    required this.caseId,
-  });
-
-  final String caseId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Case Details'),
-      ),
-      body: Center(
-        child: Text('Case Detail Screen - ID: $caseId'),
-      ),
-    );
-  }
-}
-
-class ConsultationScreen extends ConsumerWidget {
-  const ConsultationScreen({
-    super.key,
-    required this.caseId,
-  });
-
-  final String caseId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Consultation'),
-      ),
-      body: Center(
-        child: Text('Consultation Screen - Case ID: $caseId'),
-      ),
-    );
-  }
-}

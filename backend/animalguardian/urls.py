@@ -11,11 +11,7 @@ urlpatterns = [
     path('api/', include('accounts.urls')),
     path('api/livestock/', include('livestock.urls')),
     path('api/cases/', include('cases.urls')),
-    path('api/notifications/', include('notifications.urls')),
-    path('api/weather/', include('weather.urls')),
-    # Community and Marketplace URLs - temporarily disabled until migrations are applied
-    # path('api/community/', include('community.urls')),
-    # path('api/marketplace/', include('marketplace.urls')),
+    path('api/', include('notifications.urls')),
 ]
 
 # Serve media files in development

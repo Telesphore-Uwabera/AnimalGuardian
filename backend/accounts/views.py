@@ -1,7 +1,7 @@
 from rest_framework import generics, viewsets, status
 from rest_framework.response import Response
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 from .models import User, VeterinarianProfile, FarmerProfile
@@ -11,6 +11,7 @@ class RegisterView(generics.CreateAPIView):
     """Register a new user."""
     queryset = User.objects.all()
     serializer_class = UserSerializer
+    permission_classes = [AllowAny]
     
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -23,6 +24,7 @@ class RegisterView(generics.CreateAPIView):
 
 class LoginView(generics.GenericAPIView):
     """Login user with phone number, email, or username and password."""
+    permission_classes = [AllowAny]
     
     def post(self, request):
         phone_number = request.data.get('phone_number')
@@ -59,6 +61,7 @@ class LoginView(generics.GenericAPIView):
 
 class VerifyOTPView(generics.GenericAPIView):
     """Verify OTP for phone number."""
+    permission_classes = [AllowAny]
     
     def post(self, request):
         phone_number = request.data.get('phone_number')

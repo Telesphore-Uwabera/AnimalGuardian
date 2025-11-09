@@ -11,14 +11,26 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('authToken');
-    if (token) {
+    const unauthenticatedPaths = [
+      '/auth/login/',
+      '/auth/register/',
+      '/auth/verify-otp/',
+      '/auth/refresh/',
+    ];
+
+    const requiresAuth = !unauthenticatedPaths.some((path) =>
+      config.url?.endsWith(path)
+    );
+
+    if (token && requiresAuth) {
       config.headers.Authorization = `Bearer ${token}`;
+    } else if (!requiresAuth && config.headers.Authorization) {
+      delete config.headers.Authorization;
     }
+
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 // Response interceptor for token refresh

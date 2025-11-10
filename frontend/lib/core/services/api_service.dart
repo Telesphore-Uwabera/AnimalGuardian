@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../constants/app_constants.dart';
+import '../models/case_model.dart';
+import '../models/livestock_model.dart';
 import '../models/user_model.dart';
 
 class ApiService {
@@ -148,44 +150,123 @@ class ApiService {
   }
 
   // Livestock Methods
-  Future<List<dynamic>> getLivestock({int page = 1}) async {
+  Future<List<Livestock>> getLivestock({int page = 1}) async {
     try {
       final response = await _dio.get(
         '/livestock/',
         queryParameters: {'page': page},
       );
-      return response.data['results'] ?? [];
+      final results = response.data['results'] ?? [];
+      return List<Livestock>.from(
+        (results as List).map((item) => Livestock.fromMap(item as Map<String, dynamic>)),
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
-  Future<dynamic> createLivestock(Map<String, dynamic> data) async {
+  Future<Livestock> createLivestock(Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/livestock/', data: data);
-      return response.data;
+      return Livestock.fromMap(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<List<LivestockType>> getLivestockTypes() async {
+    try {
+      final response = await _dio.get('/livestock/types/');
+      final results = response.data as List<dynamic>;
+      return List<LivestockType>.from(
+        results.map((item) => LivestockType.fromMap(item as Map<String, dynamic>)),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<List<Breed>> getBreeds({int? livestockTypeId}) async {
+    try {
+      final response = await _dio.get(
+        '/livestock/breeds/',
+        queryParameters: {
+          if (livestockTypeId != null) 'livestock_type': livestockTypeId,
+        },
+      );
+      final results = response.data as List<dynamic>;
+      return List<Breed>.from(
+        results.map((item) => Breed.fromMap(item as Map<String, dynamic>)),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Livestock> getLivestockById(int id) async {
+    try {
+      final response = await _dio.get('/livestock/$id/');
+      return Livestock.fromMap(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<Livestock> updateLivestock(int id, Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.patch('/livestock/$id/', data: data);
+      return Livestock.fromMap(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<void> deleteLivestock(int id) async {
+    try {
+      await _dio.delete('/livestock/$id/');
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
   // Cases Methods
-  Future<List<dynamic>> getCases({int page = 1}) async {
+  Future<List<CaseReport>> getCases({int page = 1}) async {
     try {
       final response = await _dio.get(
         '/cases/reports/',
         queryParameters: {'page': page},
       );
-      return response.data['results'] ?? [];
+      final results = response.data['results'] ?? [];
+      return List<CaseReport>.from(
+        (results as List).map((item) => CaseReport.fromMap(item as Map<String, dynamic>)),
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
-  Future<dynamic> createCase(Map<String, dynamic> data) async {
+  Future<CaseReport> createCase(Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/cases/reports/', data: data);
-      return response.data;
+      return CaseReport.fromMap(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<CaseReport> getCaseById(int id) async {
+    try {
+      final response = await _dio.get('/cases/reports/$id/');
+      return CaseReport.fromMap(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  Future<CaseReport> updateCase(int id, Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.patch('/cases/reports/$id/', data: data);
+      return CaseReport.fromMap(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

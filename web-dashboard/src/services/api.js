@@ -18,9 +18,24 @@ api.interceptors.request.use(
       '/auth/refresh/',
     ];
 
-    const requiresAuth = !unauthenticatedPaths.some((path) =>
-      config.url?.endsWith(path)
+    const requestUrl = config.url ?? '';
+    let normalizedUrl = requestUrl;
+
+    if (requestUrl.startsWith('http')) {
+      try {
+        normalizedUrl = new URL(requestUrl).pathname;
+      } catch {
+        normalizedUrl = requestUrl;
+      }
+    }
+
+    const isPublicEndpoint = unauthenticatedPaths.some((path) =>
+      normalizedUrl === path ||
+      normalizedUrl.endsWith(path) ||
+      normalizedUrl.includes(path)
     );
+
+    const requiresAuth = !isPublicEndpoint;
 
     if (token && requiresAuth) {
       config.headers.Authorization = `Bearer ${token}`;

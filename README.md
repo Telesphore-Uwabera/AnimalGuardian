@@ -280,6 +280,10 @@ npm start
 
 **Web Dashboard available at:** `http://localhost:3000`
 
+**Default Web Dashboard Admin Login**
+- Email: `admin@animalguardian.rw`
+- Password: `admin123`
+
 ### 5. USSD Service Setup (Optional)
 
 For USSD/SMS functionality via Africa's Talking:
@@ -304,8 +308,8 @@ pip install -r requirements-simple.txt
 # Create .env file (if not exists)
 if (!(Test-Path .env)) {
     @"
-AFRICASTALKING_USERNAME=your_username
-AFRICASTALKING_API_KEY=your_api_key
+AFRICASTALKING_USERNAME=<africastalking_username>
+AFRICASTALKING_API_KEY=<africastalking_api_key>
 BACKEND_API_URL=http://localhost:8000/api
 "@ | Out-File -FilePath .env -Encoding utf8
 }
@@ -320,8 +324,8 @@ python app.py
 **Configuration:**
 - Create `.env` file with:
   ```env
-  AFRICASTALKING_USERNAME=your_username
-  AFRICASTALKING_API_KEY=your_api_key
+  AFRICASTALKING_USERNAME=<africastalking_username>
+  AFRICASTALKING_API_KEY=<africastalking_api_key>
   BACKEND_API_URL=http://localhost:8000/api
   ```
 
@@ -457,7 +461,7 @@ try {
 The API uses JWT (JSON Web Token) authentication. Include the token in the Authorization header:
 
 ```
-Authorization: Bearer <your-jwt-token>
+Authorization: Bearer <jwt-token>
 ```
 
 ### Authentication Endpoints
@@ -498,7 +502,7 @@ POST /api/auth/login/
 
 ### Check Prerequisites
 
-Run these commands to verify your installation:
+Run these commands to verify the installation:
 
 ```bash
 # Check Python version (should be 3.11, 3.12, or 3.13)
@@ -556,13 +560,19 @@ Once web dashboard is running:
 
 ### Test Credentials
 
-For testing the mobile app and web dashboard, use the following pre-configured test account:
+For testing the mobile app and web dashboard, use the following pre-configured test accounts:
 
 **Test Farmer Account:**
 - **Phone Number:** `+250123456789`
 - **Password:** `AnimalGuardian123`
 - **Role:** Farmer
 - **Access:** Full mobile app features
+
+**Test Admin Account (Web Dashboard):**
+- **Email:** `admin@animalguardian.rw`
+- **Password:** `admin123`
+- **Role:** Admin
+- **Access:** Full web dashboard features
 
 ### What You'll See After Login
 
@@ -860,7 +870,7 @@ Authorization: Bearer <token>
 
 ```bash
 # Clone repository
-git clone https://github.com/your-org/animalguardian.git
+git clone https://github.com/Telesphore-Uwabera/AnimalGuadian.git
 cd animalguardian
 
 # Configure environment variables
@@ -919,7 +929,7 @@ Create `/etc/nginx/sites-available/animalguardian`:
 ```nginx
 server {
     listen 80;
-    server_name your-domain.com api.your-domain.com;
+server_name animalguardian.rw api.animalguardian.rw;
 
     location /api/ {
         proxy_pass http://127.0.0.1:8000/api/;
@@ -949,7 +959,7 @@ sudo systemctl reload nginx
 #### 5. SSL Certificate
 ```bash
 sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx -d your-domain.com -d api.your-domain.com
+sudo certbot --nginx -d animalguardian.rw -d api.animalguardian.rw
 ```
 
 ### Monitoring and Maintenance
@@ -999,7 +1009,7 @@ sudo systemctl restart animalguardian-backend
 - Verify backend is running: `curl http://localhost:8000/api/`
 - Check API base URL in `frontend/lib/core/constants/app_constants.dart`
 - For Android emulator, use `http://10.0.2.2:8000/api`
-- For physical device, use your computer's IP address
+- For physical device, use the computer's IP address
 
 #### Login screen overflow error
 - **Fixed**: SingleChildScrollView added to login screen
@@ -1106,7 +1116,7 @@ npm run lint
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
+3. Commit the changes (`git commit -m 'Add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
@@ -1130,7 +1140,7 @@ This project is licensed under the MIT License.
 For support and questions:
 - **Email**: support@animalguardian.rw
 - **Documentation**: https://docs.animalguardian.rw
-- **Issue Tracker**: https://github.com/your-org/animalguardian/issues
+- **Issue Tracker**: https://github.com/Telesphore-Uwabera/AnimalGuadian/issues
 
 ---
 
@@ -1702,7 +1712,7 @@ Content-Type: application/json
 
 {
   "title": "Best practices for cattle farming",
-  "content": "Share your experiences and tips...",
+  "content": "Share experiences and tips...",
   "image": "https://example.com/image.jpg"
 }
 ```
@@ -1852,7 +1862,7 @@ The API implements rate limiting to prevent abuse:
 
 #### 1. Clone Repository
 ```bash
-git clone https://github.com/your-org/animalguardian.git
+git clone https://github.com/Telesphore-Uwabera/AnimalGuadian.git
 cd animalguardian
 ```
 
@@ -1867,12 +1877,12 @@ cp backend/.env.example backend/.env
 
 Update the values in `backend/.env`:
 ```env
-SECRET_KEY=your-production-secret-key
+SECRET_KEY=<production-secret-key>
 DEBUG=False
-ALLOWED_HOSTS=your-domain.com,api.your-domain.com
+ALLOWED_HOSTS=animalguardian.rw,api.animalguardian.rw
 DATABASE_URL=postgresql://username:password@db:5432/animalguardian
-AFRICASTALKING_USERNAME=your-username
-AFRICASTALKING_API_KEY=your-api-key
+AFRICASTALKING_USERNAME=<africastalking_username>
+AFRICASTALKING_API_KEY=<africastalking_api_key>
 CELERY_BROKER_URL=redis://redis:6379
 ```
 
@@ -1945,7 +1955,7 @@ GRANT ALL PRIVILEGES ON DATABASE animalguardian TO animalguardian;
 #### 3. Backend Deployment
 ```bash
 # Clone repository
-git clone https://github.com/your-org/animalguardian.git
+git clone https://github.com/Telesphore-Uwabera/AnimalGuadian.git
 cd animalguardian/backend
 
 # Create virtual environment
@@ -2013,7 +2023,7 @@ Create `/etc/nginx/sites-available/animalguardian`:
 ```nginx
 server {
     listen 80;
-    server_name your-domain.com api.your-domain.com;
+    server_name animalguardian.rw api.animalguardian.rw;
 
     # Redirect HTTP to HTTPS
     return 301 https://$server_name$request_uri;
@@ -2021,11 +2031,11 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name your-domain.com api.your-domain.com;
+    server_name animalguardian.rw api.animalguardian.rw;
 
     # SSL Configuration
-    ssl_certificate /path/to/your/certificate.crt;
-    ssl_certificate_key /path/to/your/private.key;
+    ssl_certificate /path/to/certificate.crt;
+    ssl_certificate_key /path/to/private.key;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers ECDHE-RSA-AES256-GCM-SHA512:DHE-RSA-AES256-GCM-SHA512:ECDHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES256-GCM-SHA384;
     ssl_prefer_server_ciphers off;
@@ -2101,7 +2111,7 @@ sudo systemctl reload nginx
 sudo apt install certbot python3-certbot-nginx
 
 # Obtain SSL certificate
-sudo certbot --nginx -d your-domain.com -d api.your-domain.com
+sudo certbot --nginx -d animalguardian.rw -d api.animalguardian.rw
 
 # Auto-renewal
 sudo crontab -e

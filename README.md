@@ -98,6 +98,22 @@ AnimalGuardian is a multi-platform digital livestock health management system th
 - `/api/livestock/` - Livestock management
 - `/api/dashboard/` - Dashboard statistics
 - `/api/accounts/` - User management
+
+### 📞 USSD Service (Flask)
+
+**Features:**
+- **USSD Menu System**: Interactive menu for farmers to access AnimalGuardian services
+- **SMS Handler**: Process incoming SMS messages
+- **Backend Integration**: Connects to AnimalGuardian Django backend API
+- **Authentication**: User login via USSD
+- **Case Reporting**: Report animal health cases via USSD
+
+**USSD Menu:** Dial `*384*123#` to access
+
+For more details, see [ussd-service/README.md](ussd-service/README.md)
+- `/api/livestock/` - Livestock management
+- `/api/dashboard/` - Dashboard statistics
+- `/api/accounts/` - User management
 - `/api/files/upload/` - File upload
 
 ---
@@ -197,8 +213,21 @@ AnimalGuardian/
 │   │   └── App.js            # Main app component
 │   └── package.json          # Node dependencies
 │
+├── ussd-service/             # USSD Service (Flask)
+│   ├── app.py               # Flask application
+│   ├── requirements.txt     # Python dependencies
+│   ├── Dockerfile           # Docker configuration
+│   └── README.md            # USSD service documentation
+│
+├── tests/                    # Test Suite
+│   ├── backend/             # Backend unit tests
+│   ├── integration/         # Integration tests
+│   ├── e2e/                 # End-to-end tests
+│   └── README.md            # Testing documentation
+│
 ├── render.yaml               # Render deployment configuration
 ├── netlify.toml              # Netlify deployment configuration
+├── create_test_users.py      # Script to create test users
 └── README.md                # This file
 ```
 
@@ -520,8 +549,41 @@ The APK will be located at: `frontend/build/app/outputs/flutter-apk/app-release.
 ### Backend Testing
 
 ```powershell
+# Run Django tests
 cd backend
 python manage.py test
+
+# Or run pytest tests
+pytest tests/backend/
+```
+
+### Integration Testing
+
+```powershell
+# Run all integration tests
+pytest tests/integration/
+
+# Run specific integration tests
+pytest tests/integration/test_api_endpoints.py
+pytest tests/integration/test_ussd_service.py
+```
+
+### All Tests
+
+```powershell
+# Run all tests
+pytest tests/
+
+# With coverage
+pytest tests/ --cov=backend --cov-report=html
+```
+
+### Test Data Setup
+
+Before running tests, create test users:
+
+```powershell
+python create_test_users.py
 ```
 
 ### Mobile App Testing
@@ -530,6 +592,8 @@ python manage.py test
 cd frontend
 flutter test
 ```
+
+For detailed testing information, see [tests/README.md](tests/README.md).
 
 ---
 

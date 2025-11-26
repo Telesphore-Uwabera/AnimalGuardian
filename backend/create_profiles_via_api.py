@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Create VeterinarianProfile for all veterinarians via API (for Railway database).
+Create VeterinarianProfile for all veterinarians via API.
 """
 import requests
 import json
@@ -70,7 +70,7 @@ def create_profiles_via_api():
         # For now, let's check if we can update the user to trigger profile creation
         
         print(f"[INFO] {email} (ID: {vet_id}) needs a profile")
-        print(f"       Note: Profile creation requires backend script execution on Railway")
+        print(f"       Note: Profile creation requires backend script execution")
         failed_count += 1
     
     print(f"\n{'='*70}")
@@ -80,8 +80,8 @@ def create_profiles_via_api():
     print(f"  Needs Creation: {failed_count}")
     print(f"  Total: {len(vets)}")
     print(f"\n{'='*70}")
-    print(f"To create profiles on Railway, run:")
-    print(f"  railway run python backend/create_missing_vet_profiles.py")
+    print(f"To create profiles, run:")
+    print(f"  python backend/create_missing_vet_profiles.py")
     print(f"{'='*70}\n")
 
 if __name__ == '__main__':

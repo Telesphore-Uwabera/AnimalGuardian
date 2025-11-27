@@ -26,16 +26,22 @@ if RAILWAY_PUBLIC_DOMAIN:
     if RAILWAY_PUBLIC_DOMAIN not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
 
-# Add Railway wildcard for all Railway subdomains
-if RAILWAY_PUBLIC_DOMAIN or 'RAILWAY' in os.environ:
-    # Add common Railway patterns
-    railway_patterns = [
-        '*.railway.app',
-        '*.up.railway.app',
+# Add Railway domains - Django doesn't support wildcards, so we need specific domains
+# Check if we're running on Railway
+if 'RAILWAY' in os.environ or RAILWAY_PUBLIC_DOMAIN:
+    # Add common Railway domain patterns (exact domains, not wildcards)
+    railway_domains = [
+        'animalguardian-production.up.railway.app',
+        'animalguardian.up.railway.app',
     ]
-    for pattern in railway_patterns:
-        if pattern not in ALLOWED_HOSTS:
-            ALLOWED_HOSTS.append(pattern)
+    for domain in railway_domains:
+        if domain not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(domain)
+    
+    # Also add from environment variable if set
+    railway_env_domain = os.environ.get('RAILWAY_PUBLIC_DOMAIN')
+    if railway_env_domain and railway_env_domain not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(railway_env_domain)
 
 # Application definition
 DJANGO_APPS = [

@@ -6,6 +6,17 @@ echo "========================================="
 echo "Starting AnimalGuardian Backend on Railway"
 echo "========================================="
 
+# Change to backend directory if not already there
+if [ -f "manage.py" ]; then
+    echo "Already in backend directory"
+elif [ -f "backend/manage.py" ]; then
+    echo "Changing to backend directory..."
+    cd backend || exit 1
+else
+    echo "❌ Error: Cannot find manage.py. Current directory: $(pwd)"
+    exit 1
+fi
+
 # Run migrations (silent mode for faster startup)
 echo "Running database migrations..."
 python manage.py migrate --noinput --verbosity=0 || {

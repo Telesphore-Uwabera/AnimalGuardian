@@ -4,8 +4,7 @@ services:
     env: python
     plan: free
     buildCommand: cd backend && pip install --upgrade pip setuptools wheel && pip install -r requirements.txt
-    startCommand: cd backend && python manage.py migrate --noinput && gunicorn animalguardian.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 120 --keep-alive 5 --preload
-    skipPoetryInstall: true
+    startCommand: cd backend && chmod +x render-start.sh && bash render-start.sh
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
@@ -23,6 +22,19 @@ services:
         value: true
       - key: ALLOWED_HOSTS
         value: animalguardian.onrender.com,*.onrender.com,localhost,127.0.0.1
+      # Email Configuration
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "true"
+      - key: EMAIL_HOST_USER
+        value: telesphore91073@gmail.com
+      - key: EMAIL_HOST_PASSWORD
+        value: jvdo hqbh osfe iyqm
+      - key: DEFAULT_FROM_EMAIL
+        value: telesphore91073@gmail.com
     healthCheckPath: /health/
 
 databases:

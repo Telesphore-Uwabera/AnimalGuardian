@@ -20,20 +20,20 @@ DEBUG = config('DEBUG', default=True, cast=bool)
 ALLOWED_HOSTS_STR = config('ALLOWED_HOSTS', default='localhost,127.0.0.1')
 ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS_STR.split(',') if host.strip()]
 
-# Add Render domain automatically (Render sets RENDER_EXTERNAL_HOSTNAME)
-RENDER_EXTERNAL_HOSTNAME = config('RENDER_EXTERNAL_HOSTNAME', default=None)
-if RENDER_EXTERNAL_HOSTNAME:
-    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+# Add Railway domain automatically (Railway sets RAILWAY_PUBLIC_DOMAIN)
+RAILWAY_PUBLIC_DOMAIN = config('RAILWAY_PUBLIC_DOMAIN', default=None)
+if RAILWAY_PUBLIC_DOMAIN:
+    if RAILWAY_PUBLIC_DOMAIN not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
 
-# Add Render wildcard for all Render subdomains
-if RENDER_EXTERNAL_HOSTNAME or 'RENDER' in os.environ:
-    # Add common Render patterns
-    render_patterns = [
-        '*.onrender.com',
-        'animalguardian.onrender.com',
+# Add Railway wildcard for all Railway subdomains
+if RAILWAY_PUBLIC_DOMAIN or 'RAILWAY' in os.environ:
+    # Add common Railway patterns
+    railway_patterns = [
+        '*.railway.app',
+        '*.up.railway.app',
     ]
-    for pattern in render_patterns:
+    for pattern in railway_patterns:
         if pattern not in ALLOWED_HOSTS:
             ALLOWED_HOSTS.append(pattern)
 
@@ -113,7 +113,7 @@ if 'DATABASE_URL' in os.environ:
     # Environment variable exists (even if empty) - use it and ignore .env
     DATABASE_URL = DATABASE_URL_ENV.strip() if DATABASE_URL_ENV and DATABASE_URL_ENV.strip() else None
 else:
-    # Not in environment at all - check .env file (for production/Render)
+    # Not in environment at all - check .env file (for production/Railway)
     # But only if we're not in DEBUG mode (local dev should use SQLite)
     if not DEBUG:
         DATABASE_URL = config('DATABASE_URL', default=None)
@@ -130,13 +130,13 @@ if DEBUG:
 # Only use PostgreSQL if DATABASE_URL is set and looks like a valid database URL
 # For local development, set DATABASE_URL='' in environment to use SQLite
 if DATABASE_URL and DATABASE_URL.startswith(('postgres://', 'postgresql://', 'postgresql+psycopg2://')):
-    # Use PostgreSQL from DATABASE_URL (Render provides this)
+    # Use PostgreSQL from DATABASE_URL (Railway provides this)
     # Use parse() instead of config() to avoid reading from .env file
     DATABASES = {
         'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600)
     }
     
-    # Database connection pooling settings for PostgreSQL (optimized for Render)
+    # Database connection pooling settings for PostgreSQL (optimized for Railway)
     if DATABASES['default'].get('ENGINE') == 'django.db.backends.postgresql':
         DATABASES['default']['OPTIONS'] = {
             'connect_timeout': 10,
@@ -150,7 +150,7 @@ if DATABASE_URL and DATABASE_URL.startswith(('postgres://', 'postgresql://', 'po
         }
         # Keep connections alive longer (reduces connection overhead)
         DATABASES['default']['CONN_MAX_AGE'] = 600  # 10 minutes
-        # Connection pool size (Render free tier can handle this)
+        # Connection pool size (Railway can handle this)
         DATABASES['default']['ATOMIC_REQUESTS'] = False  # Disable for better performance
 else:
     # Fallback to SQLite for local development
@@ -240,7 +240,7 @@ CORS_ALLOWED_ORIGINS = [
     "https://animalguards.netlify.app",  # Production frontend (Netlify)
 ]
 
-# Allow CORS from environment variable (for Render/production)
+# Allow CORS from environment variable (for Railway/production)
 CORS_ALLOWED_ORIGINS_ENV = config('CORS_ALLOWED_ORIGINS', default='')
 if CORS_ALLOWED_ORIGINS_ENV:
     # Strip trailing slashes from origins (CORS doesn't allow paths in origins)
@@ -339,7 +339,7 @@ EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='mutesijosephine324@gmail.co
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='hzylpxgdtwicdemi')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='mutesijosephine324@gmail.com')
 
-# Caching Configuration (in-memory cache for Render free tier)
+# Caching Configuration (in-memory cache for Railway)
 # Using local memory cache - fast and no external dependencies
 # For production with Redis, change to: 'django.core.cache.backends.redis.RedisCache'
 CACHES = {
@@ -362,7 +362,7 @@ CACHE_TTL = {
 }
 
 # Logging Configuration
-# Use console logging for Render (stdout/stderr are captured automatically)
+# Use console logging for Railway (stdout/stderr are captured automatically)
 # File logging is not used in production to avoid FileNotFoundError
 LOGGING = {
     'version': 1,

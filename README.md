@@ -14,6 +14,8 @@ A comprehensive digital platform designed to enhance veterinary service delivery
 - [User Types & Access](#user-types--access)
 - [Deployment](#deployment)
 - [API Documentation](#api-documentation)
+- [Security Features](#security-features)
+- [Testing](#testing)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -98,6 +100,7 @@ AnimalGuardian is a multi-platform digital livestock health management system th
 - `/api/livestock/` - Livestock management
 - `/api/dashboard/` - Dashboard statistics
 - `/api/accounts/` - User management
+- `/api/files/upload/` - File upload
 
 ### 📞 USSD Service (Flask)
 
@@ -109,12 +112,6 @@ AnimalGuardian is a multi-platform digital livestock health management system th
 - **Case Reporting**: Report animal health cases via USSD
 
 **USSD Menu:** Dial `*384*123#` to access
-
-For more details, see [ussd-service/README.md](ussd-service/README.md)
-- `/api/livestock/` - Livestock management
-- `/api/dashboard/` - Dashboard statistics
-- `/api/accounts/` - User management
-- `/api/files/upload/` - File upload
 
 ---
 
@@ -165,9 +162,9 @@ For more details, see [ussd-service/README.md](ussd-service/README.md)
 - **JWT** - Authentication
 
 ### Deployment
-- **Render** - Backend hosting
+- **Railway** - Backend and database hosting
 - **Netlify** - Web dashboard hosting
-- **PostgreSQL** - Managed database on Render
+- **PostgreSQL** - Managed database on Railway
 
 ---
 
@@ -176,59 +173,38 @@ For more details, see [ussd-service/README.md](ussd-service/README.md)
 ```
 AnimalGuardian/
 ├── frontend/                  # Flutter Mobile App
-│   ├── lib/
-│   │   ├── core/             # App configuration & shared logic
-│   │   │   ├── constants/     # App constants
-│   │   │   ├── models/        # Data models
-│   │   │   ├── providers/     # Global state providers
-│   │   │   ├── routing/       # Navigation configuration
-│   │   │   ├── services/      # API services
-│   │   │   └── theme/         # App theme
-│   │   └── features/          # Feature-based modules
-│   │       ├── auth/          # Authentication
-│   │       ├── cases/         # Case reporting
-│   │       ├── livestock/     # Livestock management
-│   │       ├── home/          # Dashboard
-│   │       └── ...
-│   ├── android/              # Android configuration
-│   ├── ios/                  # iOS configuration
-│   └── pubspec.yaml          # Flutter dependencies
+│   ├── lib/                   # App source code
+│   ├── android/               # Android configuration
+│   ├── ios/                    # iOS configuration
+│   └── pubspec.yaml           # Flutter dependencies
 │
 ├── backend/                   # Django REST API
-│   ├── animalguardian/       # Django project settings
-│   ├── accounts/             # User management
-│   ├── cases/                # Case reporting system
-│   ├── livestock/            # Livestock models & views
-│   ├── dashboard/            # Dashboard statistics
-│   ├── notifications/        # Notification system
-│   ├── files/                # File upload handling
-│   ├── manage.py             # Django management
-│   └── requirements.txt      # Python dependencies
+│   ├── animalguardian/        # Django project settings
+│   ├── accounts/              # User management
+│   ├── cases/                 # Case reporting system
+│   ├── livestock/             # Livestock models & views
+│   ├── dashboard/             # Dashboard statistics
+│   ├── notifications/         # Notification system
+│   ├── files/                 # File upload handling
+│   ├── manage.py              # Django management
+│   └── requirements.txt       # Python dependencies
 │
-├── web-dashboard/            # React.js Admin Panel
-│   ├── src/
-│   │   ├── pages/            # Dashboard pages
-│   │   ├── components/       # UI components
-│   │   ├── services/         # API services
-│   │   └── App.js            # Main app component
-│   └── package.json          # Node dependencies
+├── web-dashboard/             # React.js Admin Panel
+│   ├── src/                   # Source code
+│   └── package.json           # Node dependencies
 │
-├── ussd-service/             # USSD Service (Flask)
-│   ├── app.py               # Flask application
-│   ├── requirements.txt     # Python dependencies
-│   ├── Dockerfile           # Docker configuration
-│   └── README.md            # USSD service documentation
+├── ussd-service/              # USSD Service (Flask)
+│   ├── app.py                 # Flask application
+│   └── requirements.txt       # Python dependencies
 │
-├── tests/                    # Test Suite
-│   ├── backend/             # Backend unit tests
-│   ├── integration/         # Integration tests
-│   ├── e2e/                 # End-to-end tests
-│   └── README.md            # Testing documentation
+├── tests/                     # Test Suite
+│   ├── backend/               # Backend unit tests
+│   ├── integration/           # Integration tests
+│   └── e2e/                   # End-to-end tests
 │
-├── render.yaml               # Render deployment configuration
-├── netlify.toml              # Netlify deployment configuration
-├── create_test_users.py      # Script to create test users
-└── README.md                # This file
+├── railway.json               # Railway deployment configuration
+├── netlify.toml               # Netlify deployment configuration
+└── README.md                  # This file
 ```
 
 ---
@@ -246,17 +222,17 @@ AnimalGuardian/
 ### Backend Setup
 
 1. **Navigate to backend directory:**
-   ```powershell
+   ```bash
    cd backend
    ```
 
 2. **Create virtual environment:**
-   ```powershell
+   ```bash
    python -m venv venv
    ```
 
 3. **Activate virtual environment:**
-   ```powershell
+   ```bash
    # Windows PowerShell:
    .\venv\Scripts\Activate.ps1
    
@@ -268,7 +244,7 @@ AnimalGuardian/
    ```
 
 4. **Install dependencies:**
-   ```powershell
+   ```bash
    pip install -r requirements.txt
    ```
 
@@ -288,29 +264,29 @@ AnimalGuardian/
    ```
 
 6. **Run migrations:**
-   ```powershell
+   ```bash
    python manage.py migrate
    ```
 
 7. **Seed livestock types (optional):**
-   ```powershell
+   ```bash
    python manage.py seed_livestock_types
    ```
 
 8. **Create superuser (optional):**
-   ```powershell
+   ```bash
    python manage.py createsuperuser
    ```
 
 ### Mobile App Setup
 
 1. **Navigate to frontend directory:**
-   ```powershell
+   ```bash
    cd frontend
    ```
 
 2. **Install dependencies:**
-   ```powershell
+   ```bash
    flutter pub get
    ```
 
@@ -321,23 +297,23 @@ AnimalGuardian/
    ```
    Or for production:
    ```env
-   API_BASE_URL=https://animalguardian.onrender.com/api
+   API_BASE_URL=https://your-service.railway.app/api
    ```
 
 4. **Run the app:**
-   ```powershell
+   ```bash
    flutter run
    ```
 
 ### Web Dashboard Setup
 
 1. **Navigate to web-dashboard directory:**
-   ```powershell
+   ```bash
    cd web-dashboard
    ```
 
 2. **Install dependencies:**
-   ```powershell
+   ```bash
    npm install
    ```
 
@@ -348,11 +324,11 @@ AnimalGuardian/
    ```
    Or for production:
    ```env
-   REACT_APP_API_URL=https://animalguardian.onrender.com/api
+   REACT_APP_API_URL=https://your-service.railway.app/api
    ```
 
 4. **Run the development server:**
-   ```powershell
+   ```bash
    npm start
    ```
 
@@ -362,10 +338,21 @@ AnimalGuardian/
 
 ### Backend (Local Development)
 
-```powershell
+#### Option 1: Using SQLite (Recommended for Local Development)
+
+```bash
 cd backend
-.\venv\Scripts\Activate.ps1
-$env:DATABASE_URL = $null  # Use SQLite
+.\venv\Scripts\Activate.ps1  # Windows PowerShell
+# or: source venv/bin/activate  # macOS/Linux
+
+# Unset DATABASE_URL to use SQLite
+$env:DATABASE_URL = $null  # Windows PowerShell
+# or: unset DATABASE_URL  # macOS/Linux
+
+# Run migrations
+python manage.py migrate
+
+# Start the server
 python manage.py runserver
 ```
 
@@ -375,21 +362,65 @@ The backend will be available at: **http://localhost:8000**
 - **Admin Panel:** http://localhost:8000/admin
 - **Health Check:** http://localhost:8000/health/
 
+#### Option 2: Using PostgreSQL (Production-like)
+
+```bash
+cd backend
+.\venv\Scripts\Activate.ps1
+
+# Ensure DATABASE_URL is set (Railway sets this automatically)
+python manage.py migrate
+python manage.py runserver
+```
+
+**For Production (using Gunicorn):**
+```bash
+gunicorn animalguardian.wsgi:application --bind 0.0.0.0:8000
+```
+
 ### Mobile App
 
-```powershell
+```bash
 cd frontend
 flutter run
 ```
 
 ### Web Dashboard
 
-```powershell
+```bash
 cd web-dashboard
 npm start
 ```
 
 The dashboard will be available at: **http://localhost:3000**
+
+### Troubleshooting
+
+#### Issue: "Error loading psycopg2 or psycopg module"
+
+**Solution:** This means Django is trying to use PostgreSQL but the driver isn't installed. For local development:
+
+1. Unset DATABASE_URL:
+   ```bash
+   $env:DATABASE_URL = $null  # Windows PowerShell
+   # or: unset DATABASE_URL  # macOS/Linux
+   ```
+
+2. Django will automatically use SQLite (no additional setup needed)
+
+#### Issue: Migration Errors
+
+**Solution:** Make sure all migrations are applied:
+```bash
+python manage.py migrate
+```
+
+#### Issue: Port Already in Use
+
+**Solution:** Use a different port:
+```bash
+python manage.py runserver 8001
+```
 
 ---
 
@@ -440,28 +471,101 @@ The dashboard will be available at: **http://localhost:3000**
 
 ## 🚢 Deployment
 
-### Backend Deployment (Render)
+### Backend Deployment (Railway)
 
-1. **Create a Render account** and connect your GitHub repository
+Railway is an excellent platform for hosting both your backend and PostgreSQL database. It allows multiple databases on the free tier!
 
-2. **Create a PostgreSQL database** on Render
+#### Quick Start
 
-3. **Create a Web Service:**
-   - **Build Command:** `cd backend && pip install --upgrade pip setuptools wheel && pip install -r requirements.txt`
-   - **Start Command:** `cd backend && chmod +x render-start.sh && bash render-start.sh`
-   - **Environment Variables:**
-     - `PYTHON_VERSION=3.11.0`
-     - `DJANGO_SETTINGS_MODULE=animalguardian.settings`
-     - `DEBUG=False`
-     - `SECRET_KEY=<your-secret-key>`
-     - `DATABASE_URL=<from-postgresql-database>`
-     - `CORS_ALLOW_ALL_ORIGINS=True`
-     - `ALLOWED_HOSTS=animalguardian.onrender.com,*.onrender.com`
-     - `EMAIL_HOST_USER=<your-email>`
-     - `EMAIL_HOST_PASSWORD=<your-app-password>`
-     - `DEFAULT_FROM_EMAIL=<your-email>`
+1. **Create Railway Account:**
+   - Go to [railway.app](https://railway.app)
+   - Sign up with GitHub (recommended)
+   - Verify your email
 
-4. **Deploy using `render.yaml`** (Blueprints) or manually configure
+2. **Create New Project:**
+   - Click **"New Project"**
+   - Select **"Deploy from GitHub repo"**
+   - Choose your `AnimalGuardian` repository
+   - Railway will auto-detect it's a Django project
+
+3. **Add PostgreSQL Database:**
+   - In your Railway project dashboard
+   - Click **"+ New"** → **"Database"** → **"Add PostgreSQL"**
+   - Railway will automatically:
+     - Create the database
+     - Set `DATABASE_URL` environment variable
+     - Link it to your service
+
+4. **Configure Environment Variables:**
+   Go to your service → **"Variables"** tab and add:
+   ```
+   PYTHON_VERSION=3.11.0
+   DJANGO_SETTINGS_MODULE=animalguardian.settings
+   DEBUG=false
+   SECRET_KEY=<generate-a-secure-secret-key>
+   CORS_ALLOW_ALL_ORIGINS=true
+   ALLOWED_HOSTS=*.railway.app,localhost,127.0.0.1
+   EMAIL_HOST=smtp.gmail.com
+   EMAIL_PORT=587
+   EMAIL_USE_TLS=true
+   EMAIL_HOST_USER=telesphore91073@gmail.com
+   EMAIL_HOST_PASSWORD=jvdo hqbh osfe iyqm
+   DEFAULT_FROM_EMAIL=telesphore91073@gmail.com
+   ```
+   
+   **Note:** `DATABASE_URL` is automatically set when you link the PostgreSQL database.
+
+5. **Deploy:**
+   - Railway will automatically deploy when you push to your connected branch
+   - Or click **"Deploy"** manually
+   - Monitor the build logs
+
+6. **Get Your Service URL:**
+   - Go to your service → **"Settings"**
+   - Click **"Generate Domain"** to get a public URL
+   - Your API will be available at: `https://your-service.railway.app`
+
+#### Post-Deployment Checklist
+
+- [ ] Service is running (check Railway dashboard)
+- [ ] Database is linked (check environment variables for `DATABASE_URL`)
+- [ ] Migrations ran successfully (check logs)
+- [ ] Can access API: `https://your-service.railway.app/api/`
+- [ ] Health check works: `https://your-service.railway.app/health/`
+- [ ] Email notifications work (test password reset)
+- [ ] CORS is configured correctly
+- [ ] Update frontend/web-dashboard `.env` files with Railway URL
+
+#### Troubleshooting
+
+**Database Connection Issues:**
+- Ensure `DATABASE_URL` is set correctly (check Variables tab)
+- Verify database is linked to your service
+- Check database is running (Railway dashboard)
+
+**Migration Errors:**
+- Check logs for specific error
+- Ensure database is accessible
+- Try running migrations manually via Railway shell: `cd backend && python manage.py migrate`
+
+**Service Crashes on Startup:**
+- Check logs for error messages
+- Verify all environment variables are set
+- Ensure `SECRET_KEY` is set (not empty)
+- Check Python version matches (3.11.0)
+
+**CORS Errors:**
+- Verify `CORS_ALLOW_ALL_ORIGINS=true` is set
+- Check `ALLOWED_HOSTS` includes `*.railway.app`
+- Ensure frontend is using HTTPS
+
+**Email Not Sending:**
+- Verify email environment variables are set
+- Check Gmail App Password is correct (not regular password)
+- Ensure 2-Step Verification is enabled on Gmail
+- Check spam folder
+
+For detailed Railway deployment instructions, see [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md)
 
 ### Web Dashboard Deployment (Netlify)
 
@@ -471,14 +575,14 @@ The dashboard will be available at: **http://localhost:3000**
    - **Base directory:** `web-dashboard`
    - **Build command:** `CI=false npm install && npm run build`
    - **Publish directory:** `web-dashboard/build`
-   - **Environment variable:** `REACT_APP_API_URL=https://animalguardian.onrender.com/api`
+   - **Environment variable:** `REACT_APP_API_URL=https://your-service.railway.app/api`
 
 3. **Deploy**
 
 ### Mobile App Build
 
 **Build APK (Android):**
-```powershell
+```bash
 cd frontend
 flutter build apk --release
 ```
@@ -548,7 +652,7 @@ The APK will be located at: `frontend/build/app/outputs/flutter-apk/app-release.
 
 ### Backend Testing
 
-```powershell
+```bash
 # Run Django tests
 cd backend
 python manage.py test
@@ -559,7 +663,7 @@ pytest tests/backend/
 
 ### Integration Testing
 
-```powershell
+```bash
 # Run all integration tests
 pytest tests/integration/
 
@@ -570,7 +674,7 @@ pytest tests/integration/test_ussd_service.py
 
 ### All Tests
 
-```powershell
+```bash
 # Run all tests
 pytest tests/
 
@@ -578,22 +682,12 @@ pytest tests/
 pytest tests/ --cov=backend --cov-report=html
 ```
 
-### Test Data Setup
-
-Before running tests, create test users:
-
-```powershell
-python create_test_users.py
-```
-
 ### Mobile App Testing
 
-```powershell
+```bash
 cd frontend
 flutter test
 ```
-
-For detailed testing information, see [tests/README.md](tests/README.md).
 
 ---
 

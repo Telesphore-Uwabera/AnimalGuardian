@@ -1,9 +1,9 @@
 #!/bin/bash
-# Render-specific startup script
-# This script is optimized for Render deployment
+# Railway-specific startup script
+# This script is optimized for Railway deployment
 
 echo "========================================="
-echo "Starting AnimalGuardian Backend on Render"
+echo "Starting AnimalGuardian Backend on Railway"
 echo "========================================="
 
 # Run migrations (silent mode for faster startup)
@@ -22,10 +22,10 @@ python manage.py seed_livestock_types --verbosity=0 || {
     echo "⚠ Seed command failed, but continuing..."
 }
 
-# Get port from environment variable (Render sets this automatically)
+# Get port from environment variable (Railway sets this automatically)
 PORT=${PORT:-8000}
 
-# Start gunicorn with optimized settings for Render
+# Start gunicorn with optimized settings for Railway
 # Workers: 2 (optimal for free tier)
 # Threads: 2 per worker
 # Timeout: 120 seconds

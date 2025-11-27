@@ -1,0 +1,18 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.project.sourcePaths": [],
+    "java.project.referencedLibraries": [],
+    "java.import.gradle.wrapper.enabled": false,
+    "java.import.gradle.enabled": true,
+    "java.import.gradle.java.home": "",
+    "java.configuration.workspaceCacheLimit": 90,
+    "files.exclude": {
+        "**/.settings": true,
+        "**/.project": true,
+        "**/.classpath": true,
+        "**/node_modules": true,
+        "**/*.iml": true
+    },
+    "gradle.nestedProjects": false
+}

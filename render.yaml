@@ -14,10 +14,8 @@ services:
         value: false
       - key: SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
-        fromDatabase:
-          name: animalguardian-db
-          property: connectionString
+      # DATABASE_URL will be set automatically when you link your existing database
+      # Go to service → Environment → Link Database → Select your existing database
       - key: CORS_ALLOW_ALL_ORIGINS
         value: true
       - key: ALLOWED_HOSTS
@@ -37,9 +35,10 @@ services:
         value: telesphore91073@gmail.com
     healthCheckPath: /health/
 
-databases:
-  - name: animalguardian-db
-    plan: free
-    databaseName: animalguardian
-    user: animalguardian_user
+# Database section removed - using existing database
+# You already have a free tier database. Manually link it in Render dashboard:
+# 1. Go to your web service → Environment tab
+# 2. Click "Add Environment Variable" → "Link Database"
+# 3. Select your existing database
+# 4. Render will automatically set DATABASE_URL
 

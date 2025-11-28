@@ -167,7 +167,7 @@ curl -X POST http://localhost:5000/ussd \
 
 ## Production Deployment
 
-1. Deploy to a cloud platform (Render, Heroku, AWS, etc.)
+1. Deploy to a cloud platform (Railway, Heroku, AWS, etc.)
 2. Set environment variables
 3. Configure Africa's Talking callbacks
 4. Ensure HTTPS is enabled (required by Africa's Talking)

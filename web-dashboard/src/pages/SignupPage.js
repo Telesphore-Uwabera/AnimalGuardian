@@ -227,7 +227,7 @@ const SignupPage = ({ onLogin }) => {
                   type="tel"
                   required
                   className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="+250780570632"
+                  placeholder="+250XXXXXXXXX"
                   value={formData.phone_number}
                   onChange={handleChange}
                 />

@@ -146,7 +146,7 @@ const Header = ({ onMenuClick, user, onLogout }) => {
               <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden z-50">
                 <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
                   <p className="text-sm font-medium text-gray-900">{user?.name || 'Admin'}</p>
-                  <p className="text-xs text-gray-500">{user?.email || 'admin@animalguardian.rw'}</p>
+                  <p className="text-xs text-gray-500">{user?.email || user?.phone_number || 'User'}</p>
                 </div>
                 <div className="py-2">
                   <a href="/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">

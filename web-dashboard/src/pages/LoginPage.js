@@ -125,7 +125,7 @@ const LoginPage = ({ onLogin }) => {
                 type="email"
                 required
                 className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition duration-150"
-                placeholder="admin@animalguardian.rw"
+                placeholder="your-email@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />

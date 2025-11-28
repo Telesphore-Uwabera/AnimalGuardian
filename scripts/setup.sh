@@ -115,9 +115,10 @@ EOF
     python manage.py makemigrations
     python manage.py migrate
     
-    # Create superuser
+    # Create superuser (interactive - user will be prompted)
     print_status "Creating Django superuser..."
-    echo "from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.create_superuser('admin', 'admin@example.com', 'admin123')" | python manage.py shell
+    print_status "You will be prompted to enter admin credentials..."
+    python manage.py createsuperuser || echo "Superuser creation skipped or failed. You can create one later with: python manage.py createsuperuser"
     
     cd ..
     print_status "Backend setup completed."

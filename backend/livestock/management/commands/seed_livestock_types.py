@@ -12,14 +12,6 @@ from livestock.models import LivestockType, Breed
 class Command(BaseCommand):
     help = 'Seed livestock types and breeds into the database'
 
-    def add_arguments(self, parser):
-        parser.add_argument(
-            '--verbosity',
-            type=int,
-            default=1,
-            help='Verbosity level (0=minimal, 1=normal, 2=verbose)',
-        )
-
     def handle(self, *args, **options):
         """Seed livestock types and breeds."""
         livestock_types_data = [

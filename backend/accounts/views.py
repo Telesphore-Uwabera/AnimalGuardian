@@ -23,67 +23,82 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = [AllowAny]
     
     def create(self, request, *args, **kwargs):
-        # Check for duplicate accounts before attempting to create
-        phone_number = request.data.get('phone_number')
-        email = request.data.get('email')
-        
-        if phone_number:
-            # Clean phone number (remove spaces, dashes, etc.) for duplicate check
-            import re
-            cleaned_phone = re.sub(r'[^\d]', '', str(phone_number))
+        try:
+            # Check for duplicate accounts before attempting to create
+            phone_number = request.data.get('phone_number')
+            email = request.data.get('email')
             
-            # Check for duplicates with cleaned phone number
-            if User.objects.filter(phone_number=cleaned_phone).exists():
+            if phone_number:
+                # Clean phone number (remove spaces, dashes, etc.) for duplicate check
+                import re
+                cleaned_phone = re.sub(r'[^\d]', '', str(phone_number))
+                
+                # Check for duplicates with cleaned phone number
+                if User.objects.filter(phone_number=cleaned_phone).exists():
+                    return Response({
+                        'error': 'An account with this phone number already exists. Please use a different phone number or try logging in.',
+                        'phone_number': ['An account with this phone number already exists.']
+                    }, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Only check for duplicate email if email is provided and not empty
+            # Handle both None and empty string cases
+            # Skip email check entirely if email is not in request data or is empty
+            request_data = request.data.copy()
+            if 'email' in request_data:
+                email_value = request_data.get('email')
+                if email_value is not None:
+                    cleaned_email = str(email_value).strip() if email_value else ''
+                    if cleaned_email:  # Only check if email is not empty after stripping
+                        if User.objects.filter(email=cleaned_email).exists():
+                            return Response({
+                                'error': 'An account with this email address already exists. Please use a different email or try logging in.',
+                                'email': ['An account with this email address already exists.']
+                            }, status=status.HTTP_400_BAD_REQUEST)
+                    else:
+                        # Remove empty email from request data - set to None explicitly
+                        # This prevents empty string from being passed to serializer
+                        request_data['email'] = None
+            else:
+                # If email is not in request, explicitly set to None
+                request_data['email'] = None
+            
+            serializer = self.get_serializer(data=request_data)
+            serializer.is_valid(raise_exception=True)
+            user = serializer.save()
+            
+            # Auto-verify users (no email verification needed)
+            user.is_verified = True
+            
+            # Auto-approve farmers and sector vets - they can login immediately
+            # Local vets still need approval from sector vet
+            if user.user_type in ['farmer', 'sector_vet', 'admin']:
+                user.is_approved_by_admin = True
+                user.save()
                 return Response({
-                    'error': 'An account with this phone number already exists. Please use a different phone number or try logging in.',
-                    'phone_number': ['An account with this phone number already exists.']
-                }, status=status.HTTP_400_BAD_REQUEST)
-        
-        # Only check for duplicate email if email is provided and not empty
-        # Handle both None and empty string cases
-        # Skip email check entirely if email is not in request data or is empty
-        request_data = request.data.copy()
-        if 'email' in request_data:
-            email_value = request_data.get('email')
-            if email_value is not None:
-                cleaned_email = str(email_value).strip() if email_value else ''
-                if cleaned_email:  # Only check if email is not empty after stripping
-                    if User.objects.filter(email=cleaned_email).exists():
-                        return Response({
-                            'error': 'An account with this email address already exists. Please use a different email or try logging in.',
-                            'email': ['An account with this email address already exists.']
-                        }, status=status.HTTP_400_BAD_REQUEST)
-                else:
-                    # Remove empty email from request data - set to None explicitly
-                    # This prevents empty string from being passed to serializer
-                    request_data['email'] = None
-        else:
-            # If email is not in request, explicitly set to None
-            request_data['email'] = None
-        
-        serializer = self.get_serializer(data=request_data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        
-        # Auto-verify users (no email verification needed)
-        user.is_verified = True
-        
-        # Auto-approve farmers and sector vets - they can login immediately
-        # Local vets still need approval from sector vet
-        if user.user_type in ['farmer', 'sector_vet', 'admin']:
-            user.is_approved_by_admin = True
-            user.save()
+                    'message': 'Account created successfully! You can now login.',
+                    'user_id': user.id
+                }, status=status.HTTP_201_CREATED)
+            else:
+                # Local vets need approval
+                user.save()
+                return Response({
+                    'message': 'User created successfully. Your account is pending approval from a sector veterinarian. You will receive a notification on your phone number once approved.',
+                    'user_id': user.id
+                }, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            # Log the full error for debugging
+            error_traceback = traceback.format_exc()
+            logger.error(f'Error in RegisterView: {str(e)}\n{error_traceback}')
+            
+            # Return a user-friendly error message
+            error_message = 'An error occurred during registration. Please try again later.'
+            if settings.DEBUG:
+                error_message = f'Registration error: {str(e)}'
+            
             return Response({
-                'message': 'Account created successfully! You can now login.',
-                'user_id': user.id
-            }, status=status.HTTP_201_CREATED)
-        else:
-            # Local vets need approval
-            user.save()
-            return Response({
-                'message': 'User created successfully. Your account is pending approval from a sector veterinarian. You will receive a notification on your phone number once approved.',
-                'user_id': user.id
-            }, status=status.HTTP_201_CREATED)
+                'error': error_message,
+                'detail': str(e) if settings.DEBUG else None
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class LoginView(generics.GenericAPIView):
     """Login user with phone number, email, or username and password."""

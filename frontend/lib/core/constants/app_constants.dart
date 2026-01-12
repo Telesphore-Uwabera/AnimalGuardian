@@ -4,7 +4,7 @@ class AppConstants {
   // API Configuration - Read from .env or use Render backend as default
   static String get baseUrl {
     return dotenv.env['API_BASE_URL'] ?? 
-           'https://animalguardian-backend.onrender.com/api'; // Default to Render backend
+           'https://animalguardian-t13l.onrender.com/api'; // Default to Render backend
   }
   
   // Pagination

@@ -30,7 +30,7 @@ if RENDER_EXTERNAL_HOSTNAME:
 if RENDER_EXTERNAL_HOSTNAME or 'RENDER' in os.environ:
     # Add common Render domain patterns
     render_domains = [
-        'animalguardian-backend.onrender.com',
+        'animalguardian-t13l.onrender.com',
         '.onrender.com',  # Allow all Render subdomains
     ]
     for domain in render_domains:

@@ -20,28 +20,22 @@ DEBUG = config('DEBUG', default=True, cast=bool)
 ALLOWED_HOSTS_STR = config('ALLOWED_HOSTS', default='localhost,127.0.0.1')
 ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS_STR.split(',') if host.strip()]
 
-# Add Railway domain automatically (Railway sets RAILWAY_PUBLIC_DOMAIN)
-RAILWAY_PUBLIC_DOMAIN = config('RAILWAY_PUBLIC_DOMAIN', default=None)
-if RAILWAY_PUBLIC_DOMAIN:
-    if RAILWAY_PUBLIC_DOMAIN not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
+# Add Render domain automatically (Render sets RENDER_EXTERNAL_HOSTNAME)
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
-# Add Railway domains - Django doesn't support wildcards, so we need specific domains
-# Check if we're running on Railway
-if 'RAILWAY' in os.environ or RAILWAY_PUBLIC_DOMAIN:
-    # Add common Railway domain patterns (exact domains, not wildcards)
-    railway_domains = [
-        'animalguardian-production.up.railway.app',
-        'animalguardian.up.railway.app',
+# Check if we're running on Render
+if RENDER_EXTERNAL_HOSTNAME or 'RENDER' in os.environ:
+    # Add common Render domain patterns
+    render_domains = [
+        'animalguardian-backend.onrender.com',
+        '.onrender.com',  # Allow all Render subdomains
     ]
-    for domain in railway_domains:
+    for domain in render_domains:
         if domain not in ALLOWED_HOSTS:
             ALLOWED_HOSTS.append(domain)
-    
-    # Also add from environment variable if set
-    railway_env_domain = os.environ.get('RAILWAY_PUBLIC_DOMAIN')
-    if railway_env_domain and railway_env_domain not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(railway_env_domain)
 
 # Application definition
 DJANGO_APPS = [
@@ -119,7 +113,7 @@ if 'DATABASE_URL' in os.environ:
     # Environment variable exists (even if empty) - use it and ignore .env
     DATABASE_URL = DATABASE_URL_ENV.strip() if DATABASE_URL_ENV and DATABASE_URL_ENV.strip() else None
 else:
-    # Not in environment at all - check .env file (for production/Railway)
+    # Not in environment at all - check .env file (for production/Render)
     # But only if we're not in DEBUG mode (local dev should use SQLite)
     if not DEBUG:
         DATABASE_URL = config('DATABASE_URL', default=None)
@@ -136,19 +130,19 @@ if DEBUG:
 # Only use PostgreSQL if DATABASE_URL is set and looks like a valid database URL
 # For local development, set DATABASE_URL='' in environment to use SQLite
 if DATABASE_URL and DATABASE_URL.startswith(('postgres://', 'postgresql://', 'postgresql+psycopg2://')):
-    # Use PostgreSQL from DATABASE_URL (Railway provides this)
+    # Use PostgreSQL from DATABASE_URL (Neon, Render, or other providers)
     # Use parse() instead of config() to avoid reading from .env file
     DATABASES = {
         'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600)
     }
     
-    # Database connection pooling settings for PostgreSQL (optimized for Railway)
+    # Database connection pooling settings for PostgreSQL (optimized for Neon)
     if DATABASES['default'].get('ENGINE') == 'django.db.backends.postgresql':
         DATABASES['default']['OPTIONS'] = {
             'connect_timeout': 10,
             'options': '-c statement_timeout=30000',  # 30 second statement timeout
+            'sslmode': 'require',  # Neon requires SSL
             # Connection pool settings
-            'connect_timeout': 10,
             'keepalives': 1,
             'keepalives_idle': 30,
             'keepalives_interval': 10,
@@ -156,7 +150,6 @@ if DATABASE_URL and DATABASE_URL.startswith(('postgres://', 'postgresql://', 'po
         }
         # Keep connections alive longer (reduces connection overhead)
         DATABASES['default']['CONN_MAX_AGE'] = 600  # 10 minutes
-        # Connection pool size (Railway can handle this)
         DATABASES['default']['ATOMIC_REQUESTS'] = False  # Disable for better performance
 else:
     # Fallback to SQLite for local development
@@ -345,7 +338,7 @@ EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')  # Must be set in enviro
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')  # Must be set in environment variables
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='')  # Must be set in environment variables
 
-# Caching Configuration (in-memory cache for Railway)
+# Caching Configuration (in-memory cache for Render)
 # Using local memory cache - fast and no external dependencies
 # For production with Redis, change to: 'django.core.cache.backends.redis.RedisCache'
 CACHES = {

@@ -1,0 +1,44 @@
+# Render deployment configuration for AnimalGuardian Backend
+# Documentation: https://render.com/docs/yaml-spec
+
+services:
+  - type: web
+    name: animalguardian-backend
+    runtime: python
+    region: oregon  # Choose closest to your users (oregon, ohio, frankfurt, singapore)
+    plan: free  # Options: free, starter, standard, pro
+    
+    buildCommand: ./build.sh
+    startCommand: gunicorn animalguardian.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 2 --worker-class gthread --timeout 120 --keep-alive 5 --max-requests 1000 --preload --access-logfile - --error-logfile - --log-level info
+    
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DJANGO_SETTINGS_MODULE
+        value: animalguardian.settings
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true  # Render will generate a secure random value
+      - key: DATABASE_URL
+        sync: false  # Set manually with Neon database URL
+      - key: ALLOWED_HOSTS
+        sync: false  # Set manually: your-app.onrender.com,localhost
+      - key: CORS_ALLOW_ALL_ORIGINS
+        value: "True"
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "true"
+      - key: EMAIL_HOST_USER
+        sync: false  # Set manually
+      - key: EMAIL_HOST_PASSWORD
+        sync: false  # Set manually
+      - key: DEFAULT_FROM_EMAIL
+        sync: false  # Set manually
+
+    healthCheckPath: /api/health/
+    
+    autoDeploy: true  # Auto-deploy when you push to connected branch

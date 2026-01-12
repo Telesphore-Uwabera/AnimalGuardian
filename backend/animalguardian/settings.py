@@ -140,13 +140,8 @@ if DATABASE_URL and DATABASE_URL.startswith(('postgres://', 'postgresql://', 'po
     if DATABASES['default'].get('ENGINE') == 'django.db.backends.postgresql':
         DATABASES['default']['OPTIONS'] = {
             'connect_timeout': 10,
-            'options': '-c statement_timeout=30000',  # 30 second statement timeout
             'sslmode': 'require',  # Neon requires SSL
-            # Connection pool settings
-            'keepalives': 1,
-            'keepalives_idle': 30,
-            'keepalives_interval': 10,
-            'keepalives_count': 5,
+            # Note: statement_timeout not supported by Neon pooler
         }
         # Keep connections alive longer (reduces connection overhead)
         DATABASES['default']['CONN_MAX_AGE'] = 600  # 10 minutes

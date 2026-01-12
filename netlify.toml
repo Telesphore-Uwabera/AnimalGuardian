@@ -1,15 +1,15 @@
 [build]
 base = "web-dashboard"
-command = "CI=false npm install && npm run build"
+command = "npm ci && npx react-scripts build"
 publish = "build"
 
 [build.environment]
 NODE_VERSION = "18"
-REACT_APP_API_URL = "https://animalguardian-production.up.railway.app/api"
+REACT_APP_API_URL = "https://animalguardian-t13l.onrender.com/api"
 CI = "false"
 
 # Force rebuild to pick up correct backend URL
-# Updated: 2025-11-19 - Ensure correct backend URL is used
+# Updated: 2026-01-12 - Migrated to Render backend
 
 [[redirects]]
 from = "/*"

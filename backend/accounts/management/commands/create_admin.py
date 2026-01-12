@@ -1,14 +1,16 @@
 """
-Django management command to create admin superuser interactively
+Django management command to create admin superuser
 Run: python manage.py create_admin
+Or non-interactive: python manage.py create_admin --noinput --username admin --email admin@example.com --phone +250780000000 --password yourpassword
 """
 from django.core.management.base import BaseCommand
 from accounts.models import User
 import getpass
+import os
 
 
 class Command(BaseCommand):
-    help = 'Creates or updates admin superuser interactively (no hardcoded credentials)'
+    help = 'Creates or updates admin superuser (supports both interactive and non-interactive modes)'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -26,41 +28,64 @@ class Command(BaseCommand):
             type=str,
             help='Phone number for the admin user',
         )
+        parser.add_argument(
+            '--password',
+            type=str,
+            help='Password for the admin user (for non-interactive mode)',
+        )
+        parser.add_argument(
+            '--noinput',
+            action='store_true',
+            help='Run in non-interactive mode',
+        )
 
     def handle(self, *args, **options):
+        noinput = options.get('noinput', False)
+        
         # Get username
-        username = options.get('username')
+        username = options.get('username') or os.environ.get('ADMIN_USERNAME')
         if not username:
+            if noinput:
+                self.stdout.write(self.style.ERROR('Username is required (use --username or ADMIN_USERNAME env var)'))
+                return
             username = input('Username: ').strip()
             if not username:
                 self.stdout.write(self.style.ERROR('Username is required'))
                 return
 
         # Get email
-        email = options.get('email')
-        if not email:
+        email = options.get('email') or os.environ.get('ADMIN_EMAIL')
+        if not email and not noinput:
             email = input('Email (optional): ').strip()
             if not email:
                 email = None
 
         # Get phone number
-        phone_number = options.get('phone')
+        phone_number = options.get('phone') or os.environ.get('ADMIN_PHONE')
         if not phone_number:
+            if noinput:
+                self.stdout.write(self.style.ERROR('Phone number is required (use --phone or ADMIN_PHONE env var)'))
+                return
             phone_number = input('Phone number: ').strip()
             if not phone_number:
                 self.stdout.write(self.style.ERROR('Phone number is required'))
                 return
 
         # Get password
-        password = getpass.getpass('Password: ')
+        password = options.get('password') or os.environ.get('ADMIN_PASSWORD')
         if not password:
-            self.stdout.write(self.style.ERROR('Password is required'))
-            return
+            if noinput:
+                self.stdout.write(self.style.ERROR('Password is required (use --password or ADMIN_PASSWORD env var)'))
+                return
+            password = getpass.getpass('Password: ')
+            if not password:
+                self.stdout.write(self.style.ERROR('Password is required'))
+                return
 
-        password_confirm = getpass.getpass('Password (again): ')
-        if password != password_confirm:
-            self.stdout.write(self.style.ERROR('Passwords do not match'))
-            return
+            password_confirm = getpass.getpass('Password (again): ')
+            if password != password_confirm:
+                self.stdout.write(self.style.ERROR('Passwords do not match'))
+                return
 
         # Check if user exists
         user = None

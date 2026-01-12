@@ -1,6 +1,6 @@
 [build]
 base = "web-dashboard"
-command = "npm install && npx react-scripts build"
+command = "rm -rf node_modules && npm install && node node_modules/.bin/react-scripts build"
 publish = "build"
 
 [build.environment]
